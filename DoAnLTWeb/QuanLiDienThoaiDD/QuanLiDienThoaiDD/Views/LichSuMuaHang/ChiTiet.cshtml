@@ -4,62 +4,157 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     string mau = "bg-secondary";
-    if (Model.TrangThaiDonHang == "CHO_XAC_NHAN") { mau = "bg-warning text-dark"; }
-    if (Model.TrangThaiDonHang == "DA_GIAO") { mau = "bg-success"; }
-    if (Model.TrangThaiDonHang == "DA_HUY") { mau = "bg-danger"; }
+    string tenTrangThai = Model.TrangThaiDonHang.Replace("_", " ");
+    if (Model.TrangThaiDonHang == "CHO_XAC_NHAN") { mau = "bg-warning text-dark"; tenTrangThai = "Chờ xác nhận"; }
+    if (Model.TrangThaiDonHang == "DA_GIAO") { mau = "bg-success"; tenTrangThai = "Đã giao"; }
+    if (Model.TrangThaiDonHang == "DA_HUY") { mau = "bg-danger"; tenTrangThai = "Đã hủy"; }
+
+    string tenThanhToan = Model.TrangThaiThanhToan.Replace("_", " ");
+    if (Model.TrangThaiThanhToan == "CHUA_THANH_TOAN") { tenThanhToan = "Chưa thanh toán"; }
+    if (Model.TrangThaiThanhToan == "DA_THANH_TOAN") { tenThanhToan = "Đã thanh toán"; }
+
+    int phutConLai = 30 - (int)(DateTime.Now - Model.NgayDat).TotalMinutes;
 }
 
-<h3 class="my-3">Đơn hàng @Model.MaDonHang <span class="badge @mau fs-6">@Model.TrangThaiDonHang.Replace("_", " ")</span></h3>
+<div class="my-4">
+    @Html.ActionLink("← Quay lại lịch sử", "LichSu", "LichSuMuaHang", null, new { @class = "text-decoration-none" })
+</div>
 
-<div class="row g-3">
-
-    <!-- Bên trái: thông tin đơn hàng -->
-    <div class="col-lg-4">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title mb-3">Thông tin giao hàng</h5>
-                <p class="mb-2"><b>Người nhận:</b> @Model.TenNguoiNhan</p>
-                <p class="mb-2"><b>Số điện thoại:</b> @Model.SoDienThoaiNhan</p>
-                <p class="mb-2"><b>Địa chỉ:</b> @Model.DiaChiGiaoHang</p>
-                <p class="mb-2"><b>Ghi chú:</b> @Model.GhiChu</p>
-                <hr />
-                <p class="mb-2"><b>Ngày đặt:</b> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
-                <p class="mb-0"><b>Thanh toán:</b> @Model.PhuongThucThanhToan - @Model.TrangThaiThanhToan.Replace("_", " ")</p>
-            </div>
-        </div>
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+    <div>
+        <h3 class="mb-1">Đơn hàng @Model.MaDonHang</h3>
+        <span class="text-muted">Đặt lúc @Model.NgayDat.ToString("HH:mm - dd/MM/yyyy")</span>
     </div>
+    <span class="badge @mau fs-6 px-3 py-2">@tenTrangThai</span>
+</div>
 
-    <!-- Bên phải: các sản phẩm đã đặt -->
+@if (TempData["ThongBao"] != null)
+{
+    <div class="alert alert-success">@TempData["ThongBao"]</div>
+}
+@if (TempData["Loi"] != null)
+{
+    <div class="alert alert-danger">@TempData["Loi"]</div>
+}
+@if (Model.TrangThaiDonHang == "DA_HUY")
+{
+    <div class="alert alert-danger">
+        <b>Đơn hàng đã bị hủy.</b>
+        @if (!string.IsNullOrEmpty(Model.LyDoHuy))
+        {
+            <span>Lý do: @Model.LyDoHuy</span>
+        }
+    </div>
+}
+
+<div class="row g-4">
+
+    <!-- Bên trái: sản phẩm và tổng tiền -->
     <div class="col-lg-8">
         <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent fw-bold py-3">Sản phẩm đã đặt</div>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead class="table-light">
                         <tr>
                             <th>Sản phẩm</th>
-                            <th>Đơn giá</th>
-                            <th>SL</th>
-                            <th>Thành tiền</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Thành tiền</th>
                         </tr>
                     </thead>
-                    @foreach (var ct in Model.CHITIETDONHANGs)
-                    {
-                        <tr>
-                            <td>@ct.TenSanPham</td>
-                            <td>@string.Format("{0:N0}", ct.DonGia) đ</td>
-                            <td>@ct.SoLuong</td>
-                            <td>@string.Format("{0:N0}", ct.ThanhTien) đ</td>
-                        </tr>
-                    }
-                    <tr>
-                        <td colspan="3" class="text-end"><b>Tổng cộng</b></td>
-                        <td class="text-danger fw-bold fs-5">@string.Format("{0:N0}", Model.TongTien) đ</td>
-                    </tr>
+                    <tbody>
+                        @foreach (var ct in Model.CHITIETDONHANGs)
+                        {
+                            <tr>
+                                <td>@ct.TenSanPham</td>
+                                <td class="text-end">@string.Format("{0:N0}", ct.DonGia) đ</td>
+                                <td class="text-center">@ct.SoLuong</td>
+                                <td class="text-end">@string.Format("{0:N0}", ct.ThanhTien) đ</td>
+                            </tr>
+                        }
+                    </tbody>
                 </table>
+            </div>
+            <div class="card-body border-top">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Tạm tính</span>
+                    <span>@string.Format("{0:N0}", Model.TamTinh) đ</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Phí vận chuyển</span>
+                    <span>@(Model.PhiVanChuyen == 0 ? "Miễn phí" : string.Format("{0:N0} đ", Model.PhiVanChuyen))</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                    <b>Tổng cộng</b>
+                    <span class="text-danger fw-bold fs-4">@string.Format("{0:N0}", Model.TongTien) đ</span>
+                </div>
             </div>
         </div>
 
-        @Html.ActionLink("Quay lại lịch sử", "LichSu", "LichSuMuaHang", null, new { @class = "btn btn-outline-secondary mt-3" })
+        @if (ViewBag.ConHuy == true)
+        {
+            <div class="card border-danger mt-4">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-1">Hủy đơn hàng</h6>
+                    <p class="text-muted small mb-3">
+                        Bạn chỉ có thể hủy trong 30 phút sau khi đặt. Còn khoảng
+                        <b>@(phutConLai < 1 ? 1 : phutConLai) phút</b>.
+                    </p>
+                    @using (Html.BeginForm("Huy", "LichSuMuaHang", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ma" value="@Model.MaDonHang" />
+                        <div class="input-group">
+                            <input type="text" name="lyDo" class="form-control" placeholder="Lý do hủy (không bắt buộc)" />
+                            <button type="submit" class="btn btn-danger"
+                                    onclick="return confirm('Bạn chắc chắn muốn hủy đơn này?');">
+                                Hủy đơn
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Bên phải: thông tin giao hàng và thanh toán -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-transparent fw-bold py-3">Thông tin giao hàng</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="text-muted small">Người nhận</div>
+                    <div class="fw-semibold">@Model.TenNguoiNhan</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Số điện thoại</div>
+                    <div class="fw-semibold">@Model.SoDienThoaiNhan</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Địa chỉ</div>
+                    <div class="fw-semibold">@Model.DiaChiGiaoHang</div>
+                </div>
+                <div>
+                    <div class="text-muted small">Ghi chú</div>
+                    <div class="fw-semibold">@(string.IsNullOrEmpty(Model.GhiChu) ? "Không có" : Model.GhiChu)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent fw-bold py-3">Thanh toán</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="text-muted small">Phương thức</div>
+                    <div class="fw-semibold">@(Model.PhuongThucThanhToan == "COD" ? "Thanh toán khi nhận hàng (COD)" : Model.PhuongThucThanhToan)</div>
+                </div>
+                <div>
+                    <div class="text-muted small">Trạng thái</div>
+                    <div class="fw-semibold">@tenThanhToan</div>
+                </div>
+            </div>
+        </div>
     </div>
 
 </div>
