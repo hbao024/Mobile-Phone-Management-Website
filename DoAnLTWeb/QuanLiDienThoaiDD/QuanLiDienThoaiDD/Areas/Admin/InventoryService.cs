@@ -15,6 +15,7 @@ namespace QuanLiDienThoaiDD.Areas.Admin
         public string Reason { get; set; }
         public string ReceiptId { get; set; }
         public string OrderId { get; set; }
+        public bool RequireAvailable { get; set; }
 
         public void Validate()
         {
@@ -63,6 +64,7 @@ namespace QuanLiDienThoaiDD.Areas.Admin
                 Add(command, "@staff", DbType.AnsiString, change.StaffId, 10);
                 Add(command, "@receipt", DbType.AnsiString, change.ReceiptId, 20);
                 Add(command, "@order", DbType.AnsiString, change.OrderId, 20);
+                Add(command, "@requireAvailable", DbType.Boolean, change.RequireAvailable);
                 var marker = "INV1:" + change.OperationId.ToString("N");
                 Add(command, "@marker", DbType.String, marker, 37);
                 Add(command, "@note", DbType.String, marker + "|" + change.Reason, 500);
@@ -112,7 +114,10 @@ END;
 DECLARE @changed TABLE (BeforeQty int, AfterQty int);
 UPDATE dbo.TONKHO SET SoLuongTon = SoLuongTon + @delta, NgayCapNhat = SYSDATETIME()
 OUTPUT deleted.SoLuongTon, inserted.SoLuongTon INTO @changed
-WHERE MaBienSanPham = @variant AND CAST(SoLuongTon AS bigint) + @delta BETWEEN 0 AND 2147483647;
+WHERE MaBienSanPham = @variant
+  AND CAST(SoLuongTon AS bigint) + @delta BETWEEN 0 AND 2147483647
+  AND (@delta >= 0 OR CAST(SoLuongTon AS bigint) + @delta >= SoLuongDangDat)
+  AND (@requireAvailable = 0 OR CAST(SoLuongTon AS bigint) - SoLuongDangDat >= @qty);
 IF NOT EXISTS (SELECT 1 FROM @changed) THROW 50007, 'Insufficient stock or integer overflow', 1;
 INSERT dbo.GIAODICHKHO(MaBienSanPham, LoaiGiaoDich, SoLuong, SoLuongTruoc, SoLuongSau, MaPhieuNhap, MaDonHang, MaNV, NgayGiaoDich, GhiChu)
 SELECT @variant, @type, @qty, BeforeQty, AfterQty, @receipt, @order, @staff, SYSDATETIME(), @note FROM @changed;

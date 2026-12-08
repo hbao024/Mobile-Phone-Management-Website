@@ -19,8 +19,8 @@ namespace QuanLiDienThoaiDD.Controllers
         public ActionResult SanPhamTheoLoai(string maLoai)
         {
             List<SANPHAM> ds = data.SANPHAMs
-                .Where(s => s.MaLoai == maLoai && s.TrangThai == true && s.BIENSANPHAMs.Count() > 0)
-                .OrderBy(s => s.BIENSANPHAMs.Min(b => b.GiaBan))
+                .Where(s => s.MaLoai == maLoai && s.TrangThai && s.BIENSANPHAMs.Any(b => b.TrangThai))
+                .OrderBy(s => s.BIENSANPHAMs.Where(b => b.TrangThai).Min(b => b.GiaBan))
                 .ToList();
 
             return View(ds);

@@ -51,6 +51,10 @@ namespace QuanLiDienThoaiDD.Controllers
                 {
                     return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
                 }
+                if (account.MaVaiTro == "NHANVIEN")
+                {
+                    return RedirectToAction("Index", "Orders", new { area = "Admin" });
+                }
 
                 return RedirectToAction("Index", "Home");
             }

@@ -1,5 +1,6 @@
 ﻿using QuanLiDienThoaiDD.Models;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -13,7 +14,7 @@ namespace QuanLiDienThoaiDD.Controllers
         public ActionResult Index()
         {
             List<SANPHAM> ds = data.SANPHAMs
-                .Where(s => s.TrangThai == true && s.BIENSANPHAMs.Count() > 0)
+                .Where(s => s.TrangThai && s.BIENSANPHAMs.Any(b => b.TrangThai))
                 .OrderBy(s => s.TenSanPham)
                 .ToList();
 
@@ -22,7 +23,8 @@ namespace QuanLiDienThoaiDD.Controllers
 
         public ActionResult XemChiTiet(string id)
         {
-            SANPHAM sp = data.SANPHAMs.FirstOrDefault(s => s.MaSanPham == id);
+            SANPHAM sp = data.SANPHAMs.FirstOrDefault(s => s.MaSanPham == id
+                && s.TrangThai && s.BIENSANPHAMs.Any(b => b.TrangThai));
 
             if (sp == null)
             {
@@ -30,8 +32,21 @@ namespace QuanLiDienThoaiDD.Controllers
             }
 
             ViewBag.CungLoai = data.SANPHAMs
-                .Where(s => s.MaLoai == sp.MaLoai && s.MaSanPham != sp.MaSanPham && s.TrangThai == true && s.BIENSANPHAMs.Count() > 0)
+                .Where(s => s.MaLoai == sp.MaLoai && s.MaSanPham != sp.MaSanPham
+                    && s.TrangThai && s.BIENSANPHAMs.Any(b => b.TrangThai))
                 .ToList();
+
+            var variantIds = sp.BIENSANPHAMs
+                .Where(b => b.TrangThai)
+                .Select(b => b.MaBienSanPham)
+                .ToList();
+            var reviews = data.DANHGIAs
+                .Include(x => x.KHACHHANG)
+                .Where(x => variantIds.Contains(x.MaBienSanPham) && x.TrangThai)
+                .OrderByDescending(x => x.NgayDanhGia)
+                .ToList();
+            ViewBag.DanhGia = reviews;
+            ViewBag.DiemDanhGia = reviews.Count == 0 ? 0m : reviews.Average(x => (decimal)x.SoSao);
 
             return View(sp);
         }
@@ -44,7 +59,8 @@ namespace QuanLiDienThoaiDD.Controllers
             }
 
             List<SANPHAM> ds = data.SANPHAMs
-                .Where(s => s.TenSanPham.Contains(keyword) && s.TrangThai == true && s.BIENSANPHAMs.Count() > 0)
+                .Where(s => s.TenSanPham.Contains(keyword) && s.TrangThai
+                    && s.BIENSANPHAMs.Any(b => b.TrangThai))
                 .OrderBy(s => s.TenSanPham)
                 .ToList();
 
@@ -54,7 +70,7 @@ namespace QuanLiDienThoaiDD.Controllers
 
         public ActionResult LocSanPham(string maLoai, decimal? giaTu, decimal? giaDen)
         {
-            var ds = data.SANPHAMs.Where(s => s.TrangThai == true && s.BIENSANPHAMs.Count() > 0);
+            var ds = data.SANPHAMs.Where(s => s.TrangThai && s.BIENSANPHAMs.Any(b => b.TrangThai));
 
             if (!string.IsNullOrEmpty(maLoai))
             {
@@ -63,12 +79,12 @@ namespace QuanLiDienThoaiDD.Controllers
 
             if (giaTu != null)
             {
-                ds = ds.Where(s => s.BIENSANPHAMs.Min(b => b.GiaBan) >= giaTu);
+                ds = ds.Where(s => s.BIENSANPHAMs.Where(b => b.TrangThai).Min(b => b.GiaBan) >= giaTu);
             }
 
             if (giaDen != null)
             {
-                ds = ds.Where(s => s.BIENSANPHAMs.Min(b => b.GiaBan) <= giaDen);
+                ds = ds.Where(s => s.BIENSANPHAMs.Where(b => b.TrangThai).Min(b => b.GiaBan) <= giaDen);
             }
 
             ViewBag.LoaiSanPham = data.LOAISANPHAMs.ToList();

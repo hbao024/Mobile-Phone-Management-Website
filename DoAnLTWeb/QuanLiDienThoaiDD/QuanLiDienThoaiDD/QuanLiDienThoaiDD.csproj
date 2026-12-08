@@ -147,6 +147,7 @@
     <Compile Include="Data\SeedData.cs" />
     <Compile Include="ViewModels\AuthViewModels.cs" />
     <Compile Include="ViewModels\ContactViewModel.cs" />
+    <Compile Include="ViewModels\ReviewViewModel.cs" />
     <Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
     <Compile Include="Areas\Admin\Controllers\DashboardController.cs" />
     <Compile Include="Areas\Admin\Controllers\CategoriesController.cs" />
@@ -166,11 +167,19 @@
     <Compile Include="Areas\Admin\Controllers\OrdersController.cs" />
     <Compile Include="Areas\Admin\Controllers\ReportsController.cs" />
     <Compile Include="Areas\Admin\Controllers\StockReceiptsController.cs" />
+    <Compile Include="Areas\Admin\Controllers\VouchersController.cs" />
     <Compile Include="Areas\Admin\ViewModels\AdminStatusHelper.cs" />
+    <Compile Include="Helpers\ImagePathHelper.cs" />
+    <Compile Include="Helpers\ProductBadgeHelper.cs" />
     <Compile Include="Areas\Admin\ViewModels\CustomerViewModels.cs" />
     <Compile Include="Areas\Admin\ViewModels\OrderViewModels.cs" />
     <Compile Include="Areas\Admin\ViewModels\ReportViewModels.cs" />
     <Compile Include="Areas\Admin\ViewModels\StockReceiptViewModels.cs" />
+    <Compile Include="Areas\Admin\ViewModels\VoucherViewModels.cs" />
+    <Compile Include="Services\VoucherService.cs" />
+    <Compile Include="Services\ContactMessageService.cs" />
+    <Compile Include="Services\DocumentNumberService.cs" />
+    <Compile Include="Services\StockReservationService.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -193,9 +202,26 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\images\Phukien\oplung.jpg" />
+    <Content Include="Content\images\Phukien\pinduphonganker.jpg" />
+    <Content Include="Content\images\Phukien\sackhongday.jpg" />
+    <Content Include="Content\images\Phukien\tainghe.jpg" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
+    <Content Include="Content\images\Thietbi\iphone15.jpg" />
+    <Content Include="Content\images\Thietbi\iphone15-pro.jpg" />
+    <Content Include="Content\images\Thietbi\iphone16.jpg" />
+    <Content Include="Content\images\Thietbi\oppofindx9.jpg" />
+    <Content Include="Content\images\Thietbi\opporeno12.jpg" />
+    <Content Include="Content\images\Thietbi\samsunga55.jpg" />
+    <Content Include="Content\images\Thietbi\samsungs24.jpg" />
+    <Content Include="Content\images\Thietbi\samsungzflit.jpg" />
+    <Content Include="Content\images\Thietbi\xiaomi14.jpg" />
+    <Content Include="Content\images\Phukien\capusbanker.jpg" />
+    <Content Include="Content\images\Phukien\cuongluc.jpg" />
+    <Content Include="Content\images\Phukien\cusacnhanhanker20w.jpg" />
+    <Content Include="Content\images\Phukien\giadodienthoai.jpg" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -224,6 +250,7 @@
     <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Shared\_ProductCard.cshtml" />
     <Content Include="Views\Home\About.cshtml" />
     <Content Include="Views\Home\Contact.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
@@ -263,6 +290,8 @@
     <Content Include="Areas\Admin\Views\Orders\Details.cshtml" />
     <Content Include="Areas\Admin\Views\Orders\Index.cshtml" />
     <Content Include="Areas\Admin\Views\Reports\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Vouchers\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\Vouchers\Index.cshtml" />
     <Content Include="Areas\Admin\Views\StockReceipts\Create.cshtml" />
     <Content Include="Areas\Admin\Views\StockReceipts\Details.cshtml" />
     <Content Include="Areas\Admin\Views\StockReceipts\Index.cshtml" />
@@ -284,7 +313,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="images\" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Models\BIENSANPHAM.cs" />

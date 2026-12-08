@@ -1,5 +1,8 @@
 ﻿@{
     var currentController = (ViewContext.RouteData.Values["controller"] as string ?? string.Empty).ToLowerInvariant();
+    var isAdmin = User.IsInRole("ADMIN");
+    var isEmployee = User.IsInRole("NHANVIEN");
+    var adminHomeController = isAdmin ? "Dashboard" : "Orders";
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -11,34 +14,56 @@
         (function () {
             var theme = localStorage.getItem('mobilehub_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
             document.documentElement.setAttribute('data-theme', theme);
+            document.addEventListener('DOMContentLoaded', syncThemeIcons);
         })();
+        function syncThemeIcons() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.theme-icon-sun').forEach(function (icon) {
+                icon.style.display = isDark ? 'none' : 'inline-flex';
+            });
+            document.querySelectorAll('.theme-icon-moon').forEach(function (icon) {
+                icon.style.display = isDark ? 'inline-flex' : 'none';
+            });
+        }
         function toggleTheme() {
             var current = document.documentElement.getAttribute('data-theme') || 'light';
             var next = current === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', next);
             localStorage.setItem('mobilehub_theme', next);
+            syncThemeIcons();
         }
     </script>
-    @Styles.Render("~/Content/css")
+    @Styles.Render("~/Content/css-v4")
 </head>
 <body class="admin-body">
     <div class="admin-shell">
         <aside class="admin-sidebar">
-            <a class="admin-logo" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">
+            <a class="admin-logo" href="@Url.Action("Index", adminHomeController, new { area = "Admin" })">
                 <span class="brand-mark">M</span>
                 <span>MobileHub</span>
             </a>
             <div class="sidebar-label">QUẢN TRỊ HỆ THỐNG</div>
             <nav class="admin-nav">
-                <a class="admin-nav-link @(currentController == "dashboard" ? "active" : "")" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">
-                    <span class="nav-icon">⌂</span> Tổng quan
-                </a>
-                <a class="admin-nav-link @(currentController == "orders" ? "active" : "")" href="@Url.Action("Index", "Orders", new { area = "Admin" })">
-                    <span class="nav-icon">▤</span> Đơn hàng
-                </a>
-                <a class="admin-nav-link @(currentController == "stockreceipts" ? "active" : "")" href="@Url.Action("Index", "StockReceipts", new { area = "Admin" })">
-                    <span class="nav-icon">▥</span> Nhập hàng
-                </a>
+                @if (isAdmin)
+                {
+                    <a class="admin-nav-link @(currentController == "dashboard" ? "active" : "")" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">
+                        <span class="nav-icon">⌂</span> Tổng quan
+                    </a>
+                }
+                @if (isAdmin || isEmployee)
+                {
+                    <a class="admin-nav-link @(currentController == "orders" ? "active" : "")" href="@Url.Action("Index", "Orders", new { area = "Admin" })">
+                        <span class="nav-icon">▤</span> Đơn hàng
+                    </a>
+                }
+                @if (isAdmin || isEmployee)
+                {
+                    <a class="admin-nav-link @(currentController == "stockreceipts" ? "active" : "")" href="@Url.Action("Index", "StockReceipts", new { area = "Admin" })">
+                        <span class="nav-icon">▥</span> Phiếu nhập
+                    </a>
+                }
+                @if (isAdmin)
+                {
                 <a class="admin-nav-link @(currentController == "inventory" ? "active" : "")" href="@Url.Action("Index", "Inventory", new { area = "Admin" })">
                     <span class="nav-icon">▦</span> Quản lý kho
                 </a>
@@ -54,12 +79,22 @@
                 <a class="admin-nav-link @(currentController == "suppliers" ? "active" : "")" href="@Url.Action("Index", "Suppliers", new { area = "Admin" })">
                     <span class="nav-icon">🏢</span> Nhà cung cấp
                 </a>
-                <a class="admin-nav-link @(currentController == "customers" ? "active" : "")" href="@Url.Action("Index", "Customers", new { area = "Admin" })">
-                    <span class="nav-icon">☺</span> Khách hàng
-                </a>
-                <a class="admin-nav-link @(currentController == "reports" ? "active" : "")" href="@Url.Action("Index", "Reports", new { area = "Admin" })">
-                    <span class="nav-icon">📊</span> Báo cáo
-                </a>
+                }
+                @if (isAdmin || isEmployee)
+                {
+                    <a class="admin-nav-link @(currentController == "customers" ? "active" : "")" href="@Url.Action("Index", "Customers", new { area = "Admin" })">
+                        <span class="nav-icon">☺</span> Khách hàng
+                    </a>
+                    <a class="admin-nav-link @(currentController == "reports" ? "active" : "")" href="@Url.Action("Index", "Reports", new { area = "Admin" })">
+                        <span class="nav-icon">📊</span> Báo cáo
+                    </a>
+                }
+                @if (isAdmin)
+                {
+                    <a class="admin-nav-link @(currentController == "vouchers" ? "active" : "")" href="@Url.Action("Index", "Vouchers", new { area = "Admin" })">
+                        <span class="nav-icon">%</span> Voucher
+                    </a>
+                }
             </nav>
             <div class="sidebar-bottom">
                 @Html.ActionLink("← Về trang bán hàng", "Index", "Home", new { area = "" }, new { @class = "sidebar-back-link" })

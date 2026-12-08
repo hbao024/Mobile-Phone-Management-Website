@@ -1,11 +1,16 @@
-﻿@{
+@model QuanLiDienThoaiDD.Models.DONHANG
+@{
     ViewBag.Title = "Đặt hàng thành công";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="text-center my-5">
+<div class="text-center my-5 order-success-page">
     <h3 class="text-success">Đặt hàng thành công!</h3>
-    <p>Mã đơn hàng của bạn: <b>@ViewBag.MaDonHang</b></p>
-    <p>Bạn thanh toán khi nhận hàng.</p>
-    @Html.ActionLink("Tiếp tục mua sắm", "Index", "SanPham", null, new { @class = "btn btn-primary" })
+    <p>Mã đơn hàng: <b>@Model.MaDonHang</b></p>
+    <p>Đơn hàng đã được ghi nhận. Phương thức thanh toán: <b>@Model.PhuongThucThanhToan</b>.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+        @Html.ActionLink("Xem / in hóa đơn", "HoaDon", "DatHang", new { ma = Model.MaDonHang }, new { @class = "btn btn-primary" })
+        @Html.ActionLink("Xem đơn hàng", "ChiTiet", "LichSuMuaHang", new { ma = Model.MaDonHang }, new { @class = "btn btn-outline-secondary" })
+        @Html.ActionLink("Tiếp tục mua sắm", "Index", "SanPham", null, new { @class = "btn btn-outline-primary" })
+    </div>
 </div>

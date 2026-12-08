@@ -1,0 +1,98 @@
+@using QuanLiDienThoaiDD.Services
+@model IList<VoucherRecord>
+@{
+    ViewBag.Title = "Voucher giảm giá";
+}
+
+<div class="products-heading">
+    <div>
+        <h1>Voucher giảm giá</h1>
+        <p class="text-muted mb-0">Quản lý ưu đãi HSSV, lễ/Tết và các chương trình bán hàng.</p>
+    </div>
+    <a class="btn btn-primary products-add-button" href="@Url.Action("Create")">+ Thêm voucher</a>
+</div>
+
+<section class="dashboard-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Danh sách voucher</h2>
+            <p>Mã giảm giá được kiểm tra lại khi khách đặt hàng.</p>
+        </div>
+        <span class="panel-badge">@Model.Count mã</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã / chương trình</th>
+                    <th>Loại</th>
+                    <th>Ưu đãi</th>
+                    <th>Điều kiện</th>
+                    <th>Thời gian</th>
+                    <th>Đã dùng</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Chưa có voucher.</td></tr>
+                }
+                else
+                {
+                    foreach (var voucher in Model)
+                    {
+                        var isExpired = DateTime.Now > voucher.DenNgay;
+                        <tr>
+                            <td>
+                                <strong>@voucher.MaVoucher</strong>
+                                <small class="d-block text-muted">@voucher.TenVoucher</small>
+                            </td>
+                            <td>
+                                <span class="status-pill @(voucher.LoaiVoucher == "HSSV" ? "status-cho_xac_nhan" : "status-da_giao")">
+                                    @(voucher.LoaiVoucher == "HSSV" ? "HSSV" : voucher.LoaiVoucher == "LE_TET" ? "Lễ/Tết" : "Thường")
+                                </span>
+                            </td>
+                            <td>
+                                <strong>@(voucher.KieuGiam == "PERCENT" ? voucher.GiaTriGiam.ToString("0.##") + "%" : voucher.GiaTriGiam.ToString("N0") + " đ")</strong>
+                                @if (voucher.GiamToiDa.HasValue)
+                                {
+                                    <small class="d-block text-muted">Tối đa @voucher.GiamToiDa.Value.ToString("N0") đ</small>
+                                }
+                            </td>
+                            <td>
+                                <span>Đơn từ @voucher.DonToiThieu.ToString("N0") đ</span>
+                                <small class="d-block text-muted">@(voucher.YeuCauHSSV ? "Cần xác thực HSSV" : "Không yêu cầu HSSV")</small>
+                            </td>
+                            <td>
+                                <span>@voucher.TuNgay.ToString("dd/MM/yyyy")</span>
+                                <small class="d-block text-muted">đến @voucher.DenNgay.ToString("dd/MM/yyyy")</small>
+                            </td>
+                            <td>@voucher.SoLuotDaDung / @(voucher.SoLuotToiDa.HasValue ? voucher.SoLuotToiDa.Value.ToString() : "∞")</td>
+                            <td>
+                                @if (!voucher.TrangThai || isExpired)
+                                {
+                                    <span class="status-pill status-da_huy">@(!voucher.TrangThai ? "Tạm ngưng" : "Hết hạn")</span>
+                                }
+                                else
+                                {
+                                    <span class="status-pill status-da_giao">Đang hoạt động</span>
+                                }
+                            </td>
+                            <td class="admin-table-actions">
+                                <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Edit", new { id = voucher.MaVoucher })">Chỉnh sửa</a>
+                                @using (Html.BeginForm("Toggle", "Vouchers", FormMethod.Post, new { @class = "d-inline" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@voucher.MaVoucher" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">@(voucher.TrangThai ? "Tắt" : "Bật")</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -2,6 +2,8 @@
 @{
     ViewBag.Title = "Thanh toán";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    decimal voucherDiscount = ViewBag.VoucherDiscount == null ? 0m : (decimal)ViewBag.VoucherDiscount;
+    bool voucherValid = ViewBag.VoucherValid != null && (bool)ViewBag.VoucherValid;
 }
 
 <h3 class="my-3">Thanh toán khi nhận hàng (COD)</h3>
@@ -21,6 +23,7 @@
 
                 @using (Html.BeginForm("DatHang", "DatHang", FormMethod.Post))
                 {
+                    @Html.AntiForgeryToken()
                     <div class="mb-3">
                         <label class="form-label">Họ tên người nhận</label>
                         <input type="text" name="txtTen" class="form-control" value="@Request.Form["txtTen"]" />
@@ -47,6 +50,39 @@
 
     <!-- Bên phải: đơn hàng của bạn -->
     <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h5 class="card-title mb-2">Mã giảm giá</h5>
+                <p class="text-muted small">HSSV dùng mã riêng sau khi xác thực email sinh viên; lễ/Tết dùng mã chương trình.</p>
+                @if (TempData["VoucherError"] != null)
+                {
+                    <div class="alert alert-danger py-2">@TempData["VoucherError"]</div>
+                }
+                @if (TempData["VoucherSuccess"] != null)
+                {
+                    <div class="alert alert-success py-2">@TempData["VoucherSuccess"]</div>
+                }
+                @using (Html.BeginForm("ApDungVoucher", "DatHang", FormMethod.Post, new { @class = "d-flex gap-2" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="text" name="maVoucher" value="@(ViewBag.VoucherCode ?? "")" class="form-control" placeholder="Nhập mã voucher" maxlength="40" />
+                    <button type="submit" class="btn btn-outline-primary text-nowrap">Áp dụng</button>
+                }
+                @if (voucherValid)
+                {
+                    <div class="text-success small mt-2">@ViewBag.VoucherMessage</div>
+                    using (Html.BeginForm("BoVoucher", "DatHang", FormMethod.Post, new { @class = "mt-2" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-link text-danger px-0">Bỏ voucher</button>
+                    }
+                }
+                else if (ViewBag.VoucherMessage != null)
+                {
+                    <div class="text-danger small mt-2">@ViewBag.VoucherMessage</div>
+                }
+            </div>
+        </div>
         <div class="card border-0 shadow-sm">
             <div class="card-body">
                 <h5 class="card-title mb-3">Đơn hàng của bạn</h5>
@@ -70,8 +106,15 @@
                     </table>
                 </div>
                 <div class="d-flex justify-content-between">
+                    @if (voucherDiscount > 0)
+                    {
+                        <span>Giảm voucher</span>
+                        <span class="text-success">-@string.Format("{0:N0}", voucherDiscount) đ</span>
+                    }
+                </div>
+                <div class="d-flex justify-content-between">
                     <b>Tổng cộng</b>
-                    <b class="text-danger fs-5">@string.Format("{0:N0}", Model.TongThanhTien()) đ</b>
+                    <b class="text-danger fs-5">@string.Format("{0:N0}", Math.Max(0m, Model.TongThanhTien() - voucherDiscount)) đ</b>
                 </div>
             </div>
         </div>

@@ -1,7 +1,13 @@
 @model QuanLiDienThoaiDD.Areas.Admin.ViewModels.ProductViewModel
 @{ ViewBag.Title = "Thêm sản phẩm"; }
-<h1>Thêm sản phẩm</h1>
-@using (Html.BeginForm("Create", "Products", new { area = "Admin" }, FormMethod.Post, null))
+<div class="product-form-heading">
+    <div>
+        <div class="topbar-eyebrow">QUẢN LÝ DANH MỤC</div>
+        <h1>Thêm sản phẩm</h1>
+        <p>Tạo thông tin sản phẩm và thêm biến thể đầu tiên để sản phẩm xuất hiện trên menu bán hàng.</p>
+    </div>
+</div>
+@using (Html.BeginForm("Create", "Products", new { area = "Admin" }, FormMethod.Post, new { enctype = "multipart/form-data", @class = "product-create-form" }))
 {
     @Html.AntiForgeryToken()
     @Html.ValidationSummary(true, "", new { @class = "text-danger", role = "alert" })
@@ -12,6 +18,82 @@
         @Html.ValidationMessageFor(m => m.MaSanPham, "", new { @class = "text-danger" })
     </div>
     @Html.Partial("_Fields", Model)
-    <button type="submit" class="btn btn-primary">Thêm sản phẩm</button>
-    @Html.ActionLink("Về danh sách", "Index", null, new { @class = "btn btn-secondary" })
+    <section class="initial-variant-card" aria-labelledby="initial-variant-title">
+        <div class="initial-variant-heading">
+            <div>
+                <h2 id="initial-variant-title">Biến thể và hình ảnh đầu tiên</h2>
+                <p>Nhập SKU và giá để tạo luôn biến thể đầu tiên. Hình ảnh được lưu cùng biến thể này và sẽ hiển thị trên menu bán hàng sau khi lưu.</p>
+            </div>
+            <span class="initial-variant-badge">Tùy chọn</span>
+        </div>
+        <div class="initial-variant-grid">
+            <div class="mb-3">
+                @Html.LabelFor(m => m.InitialSku, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.InitialSku, new { @class = "form-control", maxlength = "50", placeholder = "Ví dụ: IP15-128-BLK" })
+                @Html.ValidationMessageFor(m => m.InitialSku, "", new { @class = "text-danger" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.InitialMauSac, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.InitialMauSac, new { @class = "form-control", maxlength = "50", placeholder = "Ví dụ: Đen" })
+                @Html.ValidationMessageFor(m => m.InitialMauSac, "", new { @class = "text-danger" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.InitialRAMGB, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.InitialRAMGB, new { @class = "form-control", type = "number", min = "1", step = "1" })
+                @Html.ValidationMessageFor(m => m.InitialRAMGB, "", new { @class = "text-danger" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.InitialBoNhoGB, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.InitialBoNhoGB, new { @class = "form-control", type = "number", min = "1", step = "1" })
+                @Html.ValidationMessageFor(m => m.InitialBoNhoGB, "", new { @class = "text-danger" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.InitialGiaNhap, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.InitialGiaNhap, new { @class = "form-control", type = "number", min = "0", step = "0.01" })
+                @Html.ValidationMessageFor(m => m.InitialGiaNhap, "", new { @class = "text-danger" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.InitialGiaBan, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.InitialGiaBan, new { @class = "form-control", type = "number", min = "0", step = "0.01" })
+                @Html.ValidationMessageFor(m => m.InitialGiaBan, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="image-upload-box">
+            <div>
+                <label for="InitialImageUpload" class="form-label">Hình ảnh sản phẩm</label>
+                <p class="image-upload-help">Chấp nhận JPG, JPEG hoặc PNG, tối đa 2 MB. Ảnh sẽ được chuyển thành JPG khi lưu.</p>
+                <label for="InitialImageUpload" class="btn btn-outline-warm image-upload-button"><span aria-hidden="true">＋</span> Thêm hình ảnh</label>
+                <span id="initial-image-name" class="image-upload-name">Chưa chọn hình ảnh</span>
+                @Html.TextBoxFor(m => m.InitialImageUpload, new { type = "file", accept = ".jpg,.jpeg,.png,image/jpeg,image/png", @class = "visually-hidden", id = "InitialImageUpload" })
+                @Html.ValidationMessageFor(m => m.InitialImageUpload, "", new { @class = "text-danger d-block" })
+            </div>
+            <img id="initial-image-preview" class="initial-image-preview" alt="Xem trước hình ảnh sản phẩm" hidden />
+        </div>
+    </section>
+    <div class="product-form-actions mt-4 pt-3 border-top d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Thêm sản phẩm</button>
+        @Html.ActionLink("Về danh sách", "Index", null, new { @class = "btn btn-secondary" })
+    </div>
 }
+<script>
+    (function () {
+        var input = document.getElementById('InitialImageUpload');
+        var name = document.getElementById('initial-image-name');
+        var preview = document.getElementById('initial-image-preview');
+        if (!input) return;
+        input.addEventListener('change', function () {
+            var file = input.files && input.files[0];
+            if (!file) {
+                name.textContent = 'Chưa chọn hình ảnh';
+                preview.hidden = true;
+                preview.removeAttribute('src');
+                return;
+            }
+            name.textContent = file.name;
+            if (window.URL && file.type.indexOf('image/') === 0) {
+                preview.src = window.URL.createObjectURL(file);
+                preview.hidden = false;
+            }
+        });
+    })();
+</script>

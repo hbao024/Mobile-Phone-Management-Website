@@ -10,4 +10,6 @@
     <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
     @Html.ActionLink("Về danh sách", "Index", null, new { @class = "btn btn-secondary" })
 }
-<p>@Html.ActionLink("Quản lý biến thể", "Index", "ProductVariants", new { area = "Admin", productId = (string)ViewBag.ProductId }, null)</p>
+<div class="admin-page-actions product-edit-secondary-action">
+    @Html.ActionLink("Quản lý biến thể", "Index", "ProductVariants", new { area = "Admin", productId = (string)ViewBag.ProductId }, new { @class = "btn btn-outline-warm" })
+</div>

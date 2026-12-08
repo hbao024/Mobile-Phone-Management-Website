@@ -59,9 +59,9 @@ class ImageChecks
             new { Bytes = png, Name = "../../outside.png", Mime = "image/png" } })
         {
             var url = VariantImageStorage.Save(File(tuple.Bytes, tuple.Name, tuple.Mime), directory);
-            Check(System.Text.RegularExpressions.Regex.IsMatch(url, @"\A/images/variants/[a-f0-9]{32}\.png\z"), "server-generated storefront URL: " + tuple.Name);
+            Check(System.Text.RegularExpressions.Regex.IsMatch(url, @"\A/Content/images/variants/[a-f0-9]{32}\.jpg\z"), "server-generated storefront URL: " + tuple.Name);
             using (var image = Image.FromFile(Physical(directory, url)))
-                Check(image.Width == 3 && image.Height == 2 && image.RawFormat.Guid == ImageFormat.Png.Guid, "saved decoded PNG: " + tuple.Name);
+                Check(image.Width == 3 && image.Height == 2 && image.RawFormat.Guid == ImageFormat.Jpeg.Guid, "saved decoded JPG: " + tuple.Name);
         }
         Reject(directory, File(png, "photo.aspx", "image/png"), "reject executable extension");
         Reject(directory, File(png, "photo.svg", "image/svg+xml"), "reject SVG");
@@ -225,7 +225,7 @@ class TestServer : HttpServerUtilityBase
     public TestServer(string value) { directory = value; }
     public override string MapPath(string path)
     {
-        if (path != "~/images/variants/") throw new Exception("Unexpected storage path");
+        if (path != "~/Content/images/variants/") throw new Exception("Unexpected storage path");
         return directory;
     }
 }

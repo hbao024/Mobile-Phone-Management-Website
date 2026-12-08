@@ -10,8 +10,13 @@ namespace QuanLiDienThoaiDD.Areas.Admin.ViewModels
         public int PendingOrders { get; set; }
         public int TodayOrders { get; set; }
         public decimal TodayRevenue { get; set; }
+        public int RevenueDays { get; set; }
+        public decimal ChartMaxRevenue { get; set; }
+        public decimal ChartTotalRevenue { get; set; }
         public IList<LowStockItemViewModel> LowStockItems { get; set; }
         public IList<RecentOrderViewModel> RecentOrders { get; set; }
+        public IList<RevenueChartPointViewModel> RevenueChart { get; set; }
+        public IList<TopSellingProductViewModel> TopSellingProducts { get; set; }
     }
 
     public class LowStockItemViewModel
@@ -30,5 +35,22 @@ namespace QuanLiDienThoaiDD.Areas.Admin.ViewModels
         public string Status { get; set; }
         public decimal Total { get; set; }
         public DateTime CreatedAt { get; set; }
+    }
+
+    public class RevenueChartPointViewModel
+    {
+        public string Label { get; set; }
+        public DateTime Date { get; set; }
+        public decimal Revenue { get; set; }
+        public int Orders { get; set; }
+        public int BarHeightPercent { get; set; }
+    }
+
+    public class TopSellingProductViewModel
+    {
+        public string ProductName { get; set; }
+        public string VariantCode { get; set; }
+        public int QuantitySold { get; set; }
+        public decimal Revenue { get; set; }
     }
 }

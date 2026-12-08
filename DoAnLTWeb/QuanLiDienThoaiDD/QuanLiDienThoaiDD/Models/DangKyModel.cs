@@ -13,6 +13,7 @@ namespace QuanLiDienThoaiDD.Models
 
         [Required(ErrorMessage = "Vui lòng nhập email")]
         [EmailAddress(ErrorMessage = "Email không hợp lệ")]
+        [RegularExpression(@"^[^@\s]+@gmail\.com$", ErrorMessage = "Email phải có đuôi @gmail.com")]
         public string Email { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]

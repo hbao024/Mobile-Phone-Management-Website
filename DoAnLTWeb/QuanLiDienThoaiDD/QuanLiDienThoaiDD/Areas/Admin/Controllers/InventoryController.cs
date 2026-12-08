@@ -105,7 +105,24 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
         {
             var variant = string.IsNullOrWhiteSpace(id) ? null : db.BIENSANPHAMs.AsNoTracking().SingleOrDefault(x => x.MaBienSanPham == id);
             if (variant == null) return false;
-            ViewBag.VariantId = variant.MaBienSanPham; ViewBag.SKU = variant.SKU;
+            ViewBag.VariantId = variant.MaBienSanPham;
+            ViewBag.SKU = variant.SKU;
+
+            var product = string.IsNullOrWhiteSpace(variant.MaSanPham)
+                ? null
+                : db.SANPHAMs.AsNoTracking().SingleOrDefault(x => x.MaSanPham == variant.MaSanPham);
+            var stock = db.TONKHOes.AsNoTracking().SingleOrDefault(x => x.MaBienSanPham == variant.MaBienSanPham);
+
+            ViewBag.ProductName = product != null ? product.TenSanPham : variant.MaSanPham;
+            ViewBag.VariantSpecs = string.Join(" · ", new[]
+            {
+                variant.MauSac,
+                variant.RAMGB.HasValue ? variant.RAMGB.Value + "GB RAM" : null,
+                variant.BoNhoGB.HasValue ? variant.BoNhoGB.Value + "GB" : null
+            }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            ViewBag.HasStockRecord = stock != null;
+            ViewBag.CurrentStock = stock != null ? (int?)stock.SoLuongTon : null;
+            ViewBag.ReservedStock = stock != null ? (int?)stock.SoLuongDangDat : null;
             return true;
         }
 

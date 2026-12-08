@@ -14,6 +14,8 @@
     if (Model.TrangThaiThanhToan == "DA_THANH_TOAN") { tenThanhToan = "Đã thanh toán"; }
 
     int phutConLai = 30 - (int)(DateTime.Now - Model.NgayDat).TotalMinutes;
+    var danhGiaTheoBienThe = ViewBag.DanhGiaTheoBienThe as System.Collections.Generic.IDictionary<string, QuanLiDienThoaiDD.Models.DANHGIA>
+        ?? new System.Collections.Generic.Dictionary<string, QuanLiDienThoaiDD.Models.DANHGIA>();
 }
 
 <div class="my-4">
@@ -85,12 +87,61 @@
                     <span class="text-muted">Phí vận chuyển</span>
                     <span>@(Model.PhiVanChuyen == 0 ? "Miễn phí" : string.Format("{0:N0} đ", Model.PhiVanChuyen))</span>
                 </div>
+                @if (Model.GiamGia > 0)
+                {
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-success">Giảm voucher</span>
+                        <span class="text-success">-@string.Format("{0:N0}", Model.GiamGia) đ</span>
+                    </div>
+                }
                 <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
                     <b>Tổng cộng</b>
                     <span class="text-danger fw-bold fs-4">@string.Format("{0:N0}", Model.TongTien) đ</span>
                 </div>
             </div>
         </div>
+
+        @if (Model.TrangThaiDonHang == "DA_GIAO" && ViewBag.CoTheDanhGia == true)
+        {
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-transparent fw-bold py-3">Đánh giá sản phẩm</div>
+                <div class="card-body">
+                    <p class="text-muted small">Hãy chia sẻ trải nghiệm của bạn về các sản phẩm trong đơn hàng.</p>
+                    @foreach (var ct in Model.CHITIETDONHANGs)
+                    {
+                        QuanLiDienThoaiDD.Models.DANHGIA review = null;
+                        danhGiaTheoBienThe.TryGetValue(ct.MaBienSanPham, out review);
+                        <div class="border-top pt-3 mt-3">
+                            <div class="fw-semibold mb-2">@ct.TenSanPham</div>
+                            @using (Html.BeginForm("DanhGia", "LichSuMuaHang", FormMethod.Post, new { @class = "review-form" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="MaDonHang" value="@Model.MaDonHang" />
+                                <input type="hidden" name="MaBienSanPham" value="@ct.MaBienSanPham" />
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-3">
+                                        <label class="form-label small">Số sao</label>
+                                        <select name="SoSao" class="form-select form-select-sm">
+                                            @for (var star = 5; star >= 1; star--)
+                                            {
+                                                <option value="@star" @(review != null && review.SoSao == star ? "selected" : "")>@star sao</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <label class="form-label small">Nhận xét</label>
+                                        <input type="text" name="NoiDung" value="@(review == null ? "" : review.NoiDung)" maxlength="1000" class="form-control form-control-sm" placeholder="Chất lượng, giao hàng, trải nghiệm..." />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="submit" class="btn btn-primary btn-sm w-100">@(review == null ? "Gửi đánh giá" : "Cập nhật")</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
 
         @if (ViewBag.ConHuy == true)
         {
@@ -154,6 +205,11 @@
                     <div class="fw-semibold">@tenThanhToan</div>
                 </div>
             </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-3 no-print">
+            @Html.ActionLink("Xem / in hóa đơn", "HoaDon", "DatHang", new { ma = Model.MaDonHang }, new { @class = "btn btn-primary" })
+            @Html.ActionLink("Quay lại lịch sử", "LichSu", "LichSuMuaHang", null, new { @class = "btn btn-outline-secondary" })
         </div>
     </div>
 

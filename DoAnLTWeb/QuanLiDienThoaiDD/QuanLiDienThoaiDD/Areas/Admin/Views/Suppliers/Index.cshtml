@@ -34,7 +34,9 @@
                     <td>@item.DienThoai</td>
                     <td style="overflow-wrap: anywhere;">@item.Email</td>
                     <td>@(item.TrangThai ? "Đang sử dụng" : "Ngừng sử dụng")</td>
-                    <td>@Html.ActionLink("Chỉnh sửa", "Edit", new { id = item.MaNCC }, new { aria_label = "Chỉnh sửa " + item.TenNCC })</td>
+                    <td class="admin-table-actions">
+                        @Html.ActionLink("Chỉnh sửa", "Edit", new { id = item.MaNCC }, new { @class = "btn btn-sm btn-product-edit", title = "Chỉnh sửa nhà cung cấp", aria_label = "Chỉnh sửa " + item.TenNCC })
+                    </td>
                 </tr>
             }
             @if (!Model.Any())

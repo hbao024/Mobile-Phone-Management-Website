@@ -126,10 +126,10 @@
                                     @(item.TrangThai ? "Hoạt động" : "Đã khóa")
                                 </span>
                             </td>
-                            <td class="text-end">
-                                <div class="d-inline-flex gap-1">
-                                    <a href="@Url.Action("Details", "Customers", new { area = "Admin", id = item.MaKH })" class="btn btn-sm btn-outline-primary">Hồ sơ</a>
-                                    <a href="@Url.Action("Edit", "Customers", new { area = "Admin", id = item.MaKH })" class="btn btn-sm btn-outline-secondary">Sửa</a>
+                            <td class="text-end admin-table-actions">
+                                <div class="product-action-buttons justify-content-end">
+                                    <a href="@Url.Action("Details", "Customers", new { area = "Admin", id = item.MaKH })" class="btn btn-sm btn-product-variants">Hồ sơ</a>
+                                    <a href="@Url.Action("Edit", "Customers", new { area = "Admin", id = item.MaKH })" class="btn btn-sm btn-product-edit">Chỉnh sửa</a>
                                 </div>
                             </td>
                         </tr>

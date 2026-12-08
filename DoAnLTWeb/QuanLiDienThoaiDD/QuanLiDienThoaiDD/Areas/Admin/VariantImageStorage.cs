@@ -13,7 +13,7 @@ namespace QuanLiDienThoaiDD.Areas.Admin
     public static class VariantImageStorage
     {
         public const int MaxBytes = 2 * 1024 * 1024;
-        public const string UrlFolder = "/images/variants/";
+        public const string UrlFolder = "/Content/images/variants/";
 
         public static string Save(HttpPostedFileBase upload, string directory)
         {
@@ -45,11 +45,15 @@ namespace QuanLiDienThoaiDD.Areas.Admin
                         if (image.Width > 4096 || image.Height > 4096 || (long)image.Width * image.Height > 16000000)
                             throw new InvalidDataException("Ảnh tối đa 4096 pixel mỗi chiều và 16 triệu pixel.");
                         // Decode all pixels and re-encode, excluding metadata and appended executable payloads.
-                        using (var clean = new Bitmap(image.Width, image.Height, PixelFormat.Format32bppArgb))
+                        using (var clean = new Bitmap(image.Width, image.Height, PixelFormat.Format24bppRgb))
                         {
-                            using (var graphics = Graphics.FromImage(clean)) graphics.DrawImage(image, 0, 0, image.Width, image.Height);
+                            using (var graphics = Graphics.FromImage(clean))
+                            {
+                                graphics.Clear(Color.White);
+                                graphics.DrawImage(image, 0, 0, image.Width, image.Height);
+                            }
                             Directory.CreateDirectory(directory);
-                            var name = Guid.NewGuid().ToString("N") + ".png";
+                            var name = Guid.NewGuid().ToString("N") + ".jpg";
                             var path = Path.Combine(directory, name);
                             // CreateNew never overwrites a pre-existing file, including a GUID collision.
                             var created = false;
@@ -58,7 +62,7 @@ namespace QuanLiDienThoaiDD.Areas.Admin
                                 using (var target = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                                 {
                                     created = true;
-                                    clean.Save(target, ImageFormat.Png);
+                                    clean.Save(target, ImageFormat.Jpeg);
                                     target.Flush();
                                 }
                             }
@@ -79,7 +83,7 @@ namespace QuanLiDienThoaiDD.Areas.Admin
 
         public static void TryDiscard(string url, string directory, Func<string, bool> isReferenced)
         {
-            if (url == null || !Regex.IsMatch(url, @"\A/images/variants/[a-f0-9]{32}\.png\z")) return;
+            if (url == null || !Regex.IsMatch(url, @"\A(?:/Content)?/images/variants/[a-f0-9]{32}\.(?:jpg|jpeg|png)\z")) return;
             try
             {
                 // An uncertain database result must retain the file, never break a committed reference.

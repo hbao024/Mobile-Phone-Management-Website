@@ -30,7 +30,9 @@
                     <td>@item.TenLoai</td>
                     <td style="white-space: pre-wrap; overflow-wrap: anywhere;">@item.MoTa</td>
                     <td>@(item.TrangThai ? "Đang sử dụng" : "Ngừng sử dụng")</td>
-                    <td>@Html.ActionLink("Chỉnh sửa", "Edit", new { id = item.MaLoai }, new { aria_label = "Chỉnh sửa " + item.TenLoai })</td>
+                    <td class="admin-table-actions">
+                        @Html.ActionLink("Chỉnh sửa", "Edit", new { id = item.MaLoai }, new { @class = "btn btn-sm btn-product-edit", title = "Chỉnh sửa loại sản phẩm", aria_label = "Chỉnh sửa " + item.TenLoai })
+                    </td>
                 </tr>
             }
             @if (!Model.Any())

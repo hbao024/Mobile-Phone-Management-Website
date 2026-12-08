@@ -1,0 +1,92 @@
+@model QuanLiDienThoaiDD.Models.DONHANG
+@{
+    ViewBag.Title = "Hóa đơn " + Model.MaDonHang;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var nguoiLapDon = Model.NHANVIEN != null ? Model.NHANVIEN.TenNV : "Khách hàng tự đặt hàng";
+}
+
+<div class="invoice-page">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-3 no-print">
+        <div>
+            <h3 class="mb-1">Hóa đơn mua hàng</h3>
+            <p class="text-muted mb-0">Mã đơn: <strong>@Model.MaDonHang</strong></p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="window.print();">🖨 In hóa đơn</button>
+    </div>
+
+    <article class="invoice-sheet">
+        <header class="invoice-header">
+            <div>
+                <div class="invoice-brand">MobileHub</div>
+                <div class="text-muted">Hệ thống bán và quản lý điện thoại di động</div>
+            </div>
+            <div class="text-end">
+                <h4 class="mb-1">HÓA ĐƠN BÁN HÀNG</h4>
+                <div>Mã đơn: <strong>@Model.MaDonHang</strong></div>
+                <div>Ngày đặt: @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+        </header>
+
+        <section class="invoice-info-grid">
+            <div>
+                <h6>Thông tin khách hàng / người nhận</h6>
+                <p><strong>@Model.TenNguoiNhan</strong></p>
+                <p>Số điện thoại: @Model.SoDienThoaiNhan</p>
+                <p>Địa chỉ: @Model.DiaChiGiaoHang</p>
+                @if (Model.KHACHHANG != null)
+                {
+                    <p>Tài khoản khách hàng: @Model.KHACHHANG.TenKH</p>
+                }
+            </div>
+            <div>
+                <h6>Thông tin xử lý</h6>
+                <p>Người lập đơn: @nguoiLapDon</p>
+                <p>Thanh toán: @Model.PhuongThucThanhToan</p>
+                <p>Trạng thái: @Model.TrangThaiDonHang.Replace("_", " ")</p>
+                <p>TT thanh toán: @Model.TrangThaiThanhToan.Replace("_", " ")</p>
+            </div>
+        </section>
+
+        <div class="table-responsive">
+            <table class="table invoice-table align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Sản phẩm</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-center">SL</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ var stt = 0; }
+                    @foreach (var item in Model.CHITIETDONHANGs)
+                    {
+                        stt++;
+                        <tr>
+                            <td>@stt</td>
+                            <td>@item.TenSanPham</td>
+                            <td class="text-end">@item.DonGia.ToString("N0") đ</td>
+                            <td class="text-center">@item.SoLuong</td>
+                            <td class="text-end">@string.Format("{0:N0}", item.ThanhTien ?? 0m) đ</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="4" class="text-end">Tạm tính</td><td class="text-end">@Model.TamTinh.ToString("N0") đ</td></tr>
+                    <tr><td colspan="4" class="text-end">Phí vận chuyển</td><td class="text-end">@Model.PhiVanChuyen.ToString("N0") đ</td></tr>
+                    @if (Model.GiamGia > 0)
+                    {
+                        <tr><td colspan="4" class="text-end text-success">Giảm voucher</td><td class="text-end text-success">-@Model.GiamGia.ToString("N0") đ</td></tr>
+                    }
+                    <tr><td colspan="4" class="text-end fw-bold">Tổng cộng</td><td class="text-end text-danger fw-bold fs-5">@Model.TongTien.ToString("N0") đ</td></tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <footer class="invoice-footer">
+            <p class="mb-1">Cảm ơn quý khách đã mua hàng tại MobileHub!</p>
+            <p class="mb-0">Ghi chú: @(string.IsNullOrWhiteSpace(Model.GhiChu) ? "Không có" : Model.GhiChu)</p>
+        </footer>
+    </article>
+</div>

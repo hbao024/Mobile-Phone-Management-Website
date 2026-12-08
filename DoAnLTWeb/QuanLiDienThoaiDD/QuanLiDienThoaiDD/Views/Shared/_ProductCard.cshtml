@@ -1,0 +1,59 @@
+@model QuanLiDienThoaiDD.Models.SANPHAM
+@{
+    var bienThe = Model.BIENSANPHAMs
+        .Where(b => b.TrangThai)
+        .OrderBy(b => b.GiaBan)
+        .FirstOrDefault();
+    var isBestSeller = QuanLiDienThoaiDD.Helpers.ProductBadgeHelper.IsBestSeller(Model.MaSanPham);
+    int imageHeight = ViewData["ImageHeight"] != null ? (int)ViewData["ImageHeight"] : 180;
+    string titleTag = (ViewData["TitleTag"] as string) == "h5" ? "h5" : "h6";
+    string detailUrl = Url.Action("XemChiTiet", "SanPham", new { id = Model.MaSanPham });
+}
+<div class="card product-card h-100 border-0 shadow-sm">
+    <a href="@detailUrl" class="product-card-media d-block p-3 text-center text-decoration-none">
+        @if (isBestSeller)
+        {
+            <span class="best-seller-badge"><span class="badge-star">★</span> BÁN CHẠY NHẤT</span>
+        }
+        @if (bienThe != null && !string.IsNullOrWhiteSpace(bienThe.HinhAnhUrl))
+        {
+            <img src="@Url.Content(QuanLiDienThoaiDD.Helpers.ImagePathHelper.ToPublicUrl(bienThe.HinhAnhUrl))"
+                 class="w-100" style="height:@(imageHeight)px; object-fit:contain;" alt="@Model.TenSanPham" />
+        }
+        else
+        {
+            <div class="d-flex align-items-center justify-content-center text-muted bg-light rounded"
+                 style="height:@(imageHeight)px;">Chưa có hình ảnh</div>
+        }
+    </a>
+    <div class="card-body d-flex flex-column text-center pt-0">
+        @if (titleTag == "h5")
+        {
+            <h5 class="card-title fw-bold">
+                <a href="@detailUrl" class="text-decoration-none text-reset">@Model.TenSanPham</a>
+            </h5>
+        }
+        else
+        {
+            <h6 class="card-title fw-bold">
+                <a href="@detailUrl" class="text-decoration-none text-reset">@Model.TenSanPham</a>
+            </h6>
+        }
+
+        @if (bienThe != null)
+        {
+            <p class="text-danger fw-bold mb-3">@string.Format("{0:N0}", bienThe.GiaBan) đ</p>
+            using (Html.BeginForm("ThemMatHang", "GioHang", FormMethod.Post, new { @class = "mt-auto" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maBienSanPham" value="@bienThe.MaBienSanPham" />
+                <button type="submit" class="btn btn-warning btn-sm w-100">Thêm vào giỏ hàng</button>
+            }
+        }
+        else
+        {
+            <p class="text-muted mb-3">Liên hệ để biết giá</p>
+            @Html.ActionLink("Xem chi tiết", "XemChiTiet", "SanPham", new { id = Model.MaSanPham }, new { @class = "btn btn-outline-secondary btn-sm mt-auto" })
+        }
+    </div>
+</div>

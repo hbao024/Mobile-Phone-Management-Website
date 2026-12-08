@@ -10,6 +10,11 @@
 }
 @if (!Model.Any()) { <tr><td colspan="8">Chưa có giao dịch điều chỉnh.</td></tr> }
 </tbody></table>
-@if (ViewBag.Page > 1) { @Html.ActionLink("Trước", "History", new { id = (string)ViewBag.VariantId, page = (int)ViewBag.Page - 1 }) }
-@if (ViewBag.Page < ViewBag.Pages) { @Html.ActionLink("Sau", "History", new { id = (string)ViewBag.VariantId, page = (int)ViewBag.Page + 1 }) }
-<p>@Html.ActionLink("Điều chỉnh mới", "Adjust", new { id = (string)ViewBag.VariantId }) | @Html.ActionLink("Về tồn kho", "Index")</p>
+<nav class="admin-pagination" aria-label="Phân trang lịch sử tồn kho">
+    @if (ViewBag.Page > 1) { @Html.ActionLink("Trước", "History", new { id = (string)ViewBag.VariantId, page = (int)ViewBag.Page - 1 }, new { @class = "btn btn-sm btn-outline-secondary" }) }
+    @if (ViewBag.Page < ViewBag.Pages) { @Html.ActionLink("Sau", "History", new { id = (string)ViewBag.VariantId, page = (int)ViewBag.Page + 1 }, new { @class = "btn btn-sm btn-outline-secondary" }) }
+</nav>
+<div class="admin-page-actions">
+    @Html.ActionLink("Điều chỉnh mới", "Adjust", new { id = (string)ViewBag.VariantId }, new { @class = "btn btn-primary" })
+    @Html.ActionLink("Về tồn kho", "Index", new { area = "Admin" }, new { @class = "btn btn-outline-secondary" })
+</div>

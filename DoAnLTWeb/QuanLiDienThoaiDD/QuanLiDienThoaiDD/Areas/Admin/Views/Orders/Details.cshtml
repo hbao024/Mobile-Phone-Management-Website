@@ -285,8 +285,9 @@
                         <input type="hidden" name="trangThaiMoi" value="DANG_GIAO" />
                         <input type="hidden" name="ghiChu" value="Bàn giao đơn hàng cho đơn vị vận chuyển" />
                         <button type="submit" class="btn btn-primary w-100 fw-bold">
-                            🚚 Chuyển sang Đang giao hàng
+                            🚚 Bàn giao cho đơn vị vận chuyển
                         </button>
+                        <div class="form-text text-center mt-2">Sau thao tác này, trạng thái đơn sẽ là <strong>Đang giao hàng</strong>.</div>
                     }
                 }
 
@@ -319,7 +320,19 @@
                                     @AdminStatusHelper.GetOrderStatusLabel(st)
                                 </option>
                             }
+                            @if (Model.TrangThaiDonHang == "DA_XAC_NHAN")
+                            {
+                                <option value="DA_GIAO" disabled="disabled">Đã giao thành công (cần chuyển qua Đang giao hàng)</option>
+                            }
                         </select>
+                        @if (Model.TrangThaiDonHang == "DA_XAC_NHAN")
+                        {
+                            <div class="form-text">Đơn hàng cần được bàn giao cho đơn vị vận chuyển trước khi xác nhận đã giao thành công.</div>
+                        }
+                        else if (Model.TrangThaiDonHang == "DANG_GIAO")
+                        {
+                            <div class="form-text">Sau khi khách nhận hàng, chọn <strong>Đã giao thành công</strong> rồi lưu cập nhật.</div>
+                        }
                     </div>
                     <div class="mb-2">
                         <label class="form-label small">Trạng thái thanh toán</label>

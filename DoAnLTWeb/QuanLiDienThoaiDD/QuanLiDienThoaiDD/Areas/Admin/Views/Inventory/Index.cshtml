@@ -1,32 +1,59 @@
 @model IEnumerable<QuanLiDienThoaiDD.Areas.Admin.ViewModels.InventoryRowViewModel>
 @{ ViewBag.Title = "Tồn kho"; }
-<h1>Tồn kho theo biến thể</h1>
-<p>Chưa có bản ghi tồn khác với tồn bằng 0. Số lượng đang đặt hiển thị theo dữ liệu hiện có; chưa dùng để tính số lượng khả dụng.</p>
-@using (Html.BeginForm("Index", "Inventory", FormMethod.Get))
-{
-    <label for="q">Mã biến thể, SKU, mã hoặc tên sản phẩm</label>
-    @Html.TextBox("q", (string)ViewBag.Search, new { maxlength = "200" })
-    <label for="state">Trạng thái biến thể</label>
-    @Html.DropDownList("state", new SelectList(new[] { new { Value = "", Text = "Tất cả" }, new { Value = "active", Text = "Đang kinh doanh" }, new { Value = "inactive", Text = "Ngừng kinh doanh" } }, "Value", "Text", (string)ViewBag.State))
-    <label for="productState">Trạng thái sản phẩm</label>
-    @Html.DropDownList("productState", new SelectList(new[] { new { Value = "", Text = "Tất cả" }, new { Value = "active", Text = "Đang kinh doanh" }, new { Value = "inactive", Text = "Ngừng kinh doanh" } }, "Value", "Text", (string)ViewBag.ProductState))
-    <label for="stock">Bản ghi tồn</label>
-    @Html.DropDownList("stock", new SelectList(new[] { new { Value = "", Text = "Tất cả" }, new { Value = "missing", Text = "Chưa có TONKHO" }, new { Value = "present", Text = "Đã có TONKHO" } }, "Value", "Text", (string)ViewBag.Stock))
-    <button type="submit" class="btn btn-primary">Tìm / lọc</button>
-    @Html.ActionLink("Xóa bộ lọc", "Index")
-}
+<div class="products-page inventory-page">
+    <div class="products-heading">
+        <div>
+            <div class="topbar-eyebrow">QUẢN LÝ KHO</div>
+            <h1>Tồn kho theo biến thể</h1>
+            <p class="products-heading-link">“Đang đặt” là số lượng đã được giữ cho các đơn hàng đang xử lý; hiện chỉ hiển thị theo dữ liệu tồn kho và chưa dùng để tính số lượng khả dụng.</p>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("Index", "Inventory", FormMethod.Get, new { @class = "product-filter-card" }))
+    {
+        <div class="product-filter-grid">
+            <div class="product-filter-field product-filter-search">
+                <label for="q">Mã biến thể, SKU, mã hoặc tên sản phẩm</label>
+                @Html.TextBox("q", (string)ViewBag.Search, new { maxlength = "200", @class = "form-control", placeholder = "Nhập từ khóa..." })
+            </div>
+            <div class="product-filter-field">
+                <label for="state">Trạng thái biến thể</label>
+                @Html.DropDownList("state", new SelectList(new[] { new { Value = "", Text = "Tất cả" }, new { Value = "active", Text = "Đang kinh doanh" }, new { Value = "inactive", Text = "Ngừng kinh doanh" } }, "Value", "Text", (string)ViewBag.State), new { @class = "form-select" })
+            </div>
+            <div class="product-filter-field">
+                <label for="productState">Trạng thái sản phẩm</label>
+                @Html.DropDownList("productState", new SelectList(new[] { new { Value = "", Text = "Tất cả" }, new { Value = "active", Text = "Đang kinh doanh" }, new { Value = "inactive", Text = "Ngừng kinh doanh" } }, "Value", "Text", (string)ViewBag.ProductState), new { @class = "form-select" })
+            </div>
+            <div class="product-filter-field">
+                <label for="stock">Bản ghi tồn</label>
+                @Html.DropDownList("stock", new SelectList(new[] { new { Value = "", Text = "Tất cả" }, new { Value = "missing", Text = "Chưa có TONKHO" }, new { Value = "present", Text = "Đã có TONKHO" } }, "Value", "Text", (string)ViewBag.Stock), new { @class = "form-select" })
+            </div>
+        </div>
+        <div class="product-filter-actions">
+            <button type="submit" class="btn btn-primary">Tìm / lọc</button>
+            @Html.ActionLink("Xóa bộ lọc", "Index", null, new { @class = "btn btn-outline-warm" })
+        </div>
+    }
 @if (ViewBag.Adjusted) { <p role="status">Tham số không hợp lệ hoặc trang vượt giới hạn đã được điều chỉnh.</p> }
-<p>@ViewBag.Total biến thể. Trang @ViewBag.Page / @ViewBag.Pages.</p>
-<div class="table-responsive">
-<table class="table table-striped">
+<div class="products-toolbar">
+    <p class="products-count">@ViewBag.Total biến thể <span>·</span> Trang @ViewBag.Page / @ViewBag.Pages</p>
+</div>
+<div class="table-responsive product-table-wrap">
+<table class="table table-striped product-table">
     <caption>Tồn hiện tại, không tự tạo hoặc điều chỉnh dữ liệu kho</caption>
-    <thead><tr><th>Mã biến thể / SKU</th><th>Sản phẩm</th><th>Trạng thái biến thể / sản phẩm</th><th>Bản ghi tồn</th><th>Số lượng tồn</th><th>Đang đặt</th><th>Cập nhật tồn</th></tr></thead>
+    <thead><tr><th>Mã biến thể / SKU</th><th>Sản phẩm</th><th>Trạng thái biến thể / sản phẩm</th><th>Bản ghi tồn</th><th>Số lượng tồn</th><th title="Số lượng đã được giữ cho các đơn hàng đang xử lý">Đang đặt</th><th>Cập nhật tồn</th></tr></thead>
     <tbody>
     @foreach (var row in Model)
     {
         <tr>
-            <td>@row.MaBienSanPham / @row.SKU<br />@Html.ActionLink("Điều chỉnh", "Adjust", new { id = row.MaBienSanPham }) | @Html.ActionLink("Lịch sử", "History", new { id = row.MaBienSanPham })</td>
-            <td>@row.MaSanPham — @row.TenSanPham</td>
+            <td class="product-code">
+                <div>@row.MaBienSanPham / @row.SKU</div>
+                <div class="product-action-buttons admin-row-actions inventory-row-actions">
+                    @Html.ActionLink("Điều chỉnh", "Adjust", new { id = row.MaBienSanPham }, new { @class = "btn btn-sm admin-row-action admin-row-action-edit btn-product-edit", title = "Điều chỉnh tồn kho" })
+                    @Html.ActionLink("Lịch sử", "History", new { id = row.MaBienSanPham }, new { @class = "btn btn-sm admin-row-action admin-row-action-secondary btn-product-variants", title = "Xem lịch sử tồn kho" })
+                </div>
+            </td>
+            <td class="product-name">@row.MaSanPham — @row.TenSanPham</td>
             <td>@(row.VariantActive ? "Đang kinh doanh" : "Ngừng kinh doanh") / @(row.ProductActive ? "Đang kinh doanh" : "Ngừng kinh doanh")</td>
             <td>@(row.SoLuongTon.HasValue ? "Đã có" : "Chưa có TONKHO")</td>
             <td>@(row.SoLuongTon.HasValue ? row.SoLuongTon.Value.ToString() : "—")</td>
@@ -38,16 +65,19 @@
     </tbody>
 </table>
 </div>
-<nav aria-label="Phân trang tồn kho">
+<nav class="admin-pagination" aria-label="Phân trang tồn kho">
 @if (ViewBag.Page > 1)
 {
-    @Html.ActionLink("Đầu", "Index", new { q = (string)ViewBag.Search, state = (string)ViewBag.State, productState = (string)ViewBag.ProductState, stock = (string)ViewBag.Stock, page = 1 })
-    @Html.ActionLink("Trước", "Index", new { q = (string)ViewBag.Search, state = (string)ViewBag.State, productState = (string)ViewBag.ProductState, stock = (string)ViewBag.Stock, page = (int)ViewBag.Page - 1 })
+    @Html.ActionLink("Đầu", "Index", new { q = (string)ViewBag.Search, state = (string)ViewBag.State, productState = (string)ViewBag.ProductState, stock = (string)ViewBag.Stock, page = 1 }, new { @class = "btn btn-sm btn-outline-secondary" })
+    @Html.ActionLink("Trước", "Index", new { q = (string)ViewBag.Search, state = (string)ViewBag.State, productState = (string)ViewBag.ProductState, stock = (string)ViewBag.Stock, page = (int)ViewBag.Page - 1 }, new { @class = "btn btn-sm btn-outline-secondary" })
 }
 @if (ViewBag.Page < ViewBag.Pages)
 {
-    @Html.ActionLink("Sau", "Index", new { q = (string)ViewBag.Search, state = (string)ViewBag.State, productState = (string)ViewBag.ProductState, stock = (string)ViewBag.Stock, page = (int)ViewBag.Page + 1 })
-    @Html.ActionLink("Cuối", "Index", new { q = (string)ViewBag.Search, state = (string)ViewBag.State, productState = (string)ViewBag.ProductState, stock = (string)ViewBag.Stock, page = (int)ViewBag.Pages })
+    @Html.ActionLink("Sau", "Index", new { q = (string)ViewBag.Search, state = (string)ViewBag.State, productState = (string)ViewBag.ProductState, stock = (string)ViewBag.Stock, page = (int)ViewBag.Page + 1 }, new { @class = "btn btn-sm btn-outline-secondary" })
+    @Html.ActionLink("Cuối", "Index", new { q = (string)ViewBag.Search, state = (string)ViewBag.State, productState = (string)ViewBag.ProductState, stock = (string)ViewBag.Stock, page = (int)ViewBag.Pages }, new { @class = "btn btn-sm btn-outline-secondary" })
 }
 </nav>
-<p>@Html.ActionLink("Về sản phẩm", "Index", "Products")</p>
+<div class="admin-page-actions">
+    @Html.ActionLink("Về sản phẩm", "Index", "Products", new { area = "Admin" }, new { @class = "btn btn-outline-secondary" })
+</div>
+</div>

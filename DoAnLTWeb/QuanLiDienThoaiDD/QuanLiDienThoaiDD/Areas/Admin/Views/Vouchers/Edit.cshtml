@@ -1,0 +1,100 @@
+@model QuanLiDienThoaiDD.Areas.Admin.ViewModels.VoucherViewModel
+@{
+    var isEdit = !string.IsNullOrWhiteSpace(ViewBag.OriginalCode as string);
+    ViewBag.Title = isEdit ? "Chỉnh sửa voucher" : "Thêm voucher";
+}
+
+<div class="products-heading">
+    <div>
+        <h1>@ViewBag.Title</h1>
+        <p class="text-muted mb-0">Thiết lập điều kiện áp dụng và thời gian của mã giảm giá.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index")">← Danh sách</a>
+</div>
+
+<section class="product-filter-card">
+    @using (Html.BeginForm(null, null, FormMethod.Post, new { @class = "row g-3" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "Vui lòng kiểm tra lại thông tin:", new { @class = "alert alert-danger col-12" })
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.MaVoucher, new { @class = "form-label" })
+            @if (isEdit)
+            {
+                @Html.TextBoxFor(m => m.MaVoucher, new { @class = "form-control", maxlength = 40, @readonly = "readonly" })
+            }
+            else
+            {
+                @Html.TextBoxFor(m => m.MaVoucher, new { @class = "form-control", maxlength = 40, autocomplete = "off" })
+            }
+            @Html.ValidationMessageFor(m => m.MaVoucher, null, new { @class = "text-danger" })
+        </div>
+        <div class="col-md-8">
+            @Html.LabelFor(m => m.TenVoucher, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.TenVoucher, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.TenVoucher, null, new { @class = "text-danger" })
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.LoaiVoucher, new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.LoaiVoucher, new[] {
+                new SelectListItem { Text = "Lễ/Tết", Value = "LE_TET" },
+                new SelectListItem { Text = "HSSV", Value = "HSSV" },
+                new SelectListItem { Text = "Thông thường", Value = "THUONG" }
+            }, new { @class = "form-select" })
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.KieuGiam, new { @class = "form-label" })
+            @Html.DropDownListFor(m => m.KieuGiam, new[] {
+                new SelectListItem { Text = "Theo phần trăm (%)", Value = "PERCENT" },
+                new SelectListItem { Text = "Theo số tiền (đ)", Value = "FIXED" }
+            }, new { @class = "form-select" })
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.GiaTriGiam, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.GiaTriGiam, new { @class = "form-control", type = "number", step = "0.01", min = "0.01" })
+            @Html.ValidationMessageFor(m => m.GiaTriGiam, null, new { @class = "text-danger" })
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.GiamToiDa, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.GiamToiDa, new { @class = "form-control", type = "number", step = "1000", min = "0" })
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.DonToiThieu, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.DonToiThieu, new { @class = "form-control", type = "number", step = "1000", min = "0" })
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.SoLuotToiDa, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.SoLuotToiDa, new { @class = "form-control", type = "number", min = "1", placeholder = "Bỏ trống = không giới hạn" })
+        </div>
+        <div class="col-md-4">
+            @Html.LabelFor(m => m.GhiChu, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.GhiChu, new { @class = "form-control" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.TuNgay, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.TuNgay, "{0:yyyy-MM-ddTHH:mm}", new { @class = "form-control", type = "datetime-local" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.DenNgay, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.DenNgay, "{0:yyyy-MM-ddTHH:mm}", new { @class = "form-control", type = "datetime-local" })
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-4">
+            <div class="form-check">
+                @Html.CheckBoxFor(m => m.MoiKhachMotLan, new { @class = "form-check-input" })
+                @Html.LabelFor(m => m.MoiKhachMotLan, new { @class = "form-check-label" })
+            </div>
+            <div class="form-check">
+                @Html.CheckBoxFor(m => m.YeuCauHSSV, new { @class = "form-check-input" })
+                @Html.LabelFor(m => m.YeuCauHSSV, new { @class = "form-check-label" })
+            </div>
+            <div class="form-check">
+                @Html.CheckBoxFor(m => m.TrangThai, new { @class = "form-check-input" })
+                @Html.LabelFor(m => m.TrangThai, new { @class = "form-check-label" })
+            </div>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Lưu voucher</button>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index")">Hủy</a>
+        </div>
+    }
+</section>

@@ -43,6 +43,34 @@ namespace QuanLiDienThoaiDD.Areas.Admin.ViewModels
         [StringLength(20, ErrorMessage = "Mã sản phẩm tối đa 20 ký tự.")]
         [RegularExpression(@"[A-Za-z0-9_-]+", ErrorMessage = "Mã chỉ gồm chữ ASCII, số, _ hoặc -.")]
         public string MaSanPham { get; set; }
+
+        [Display(Name = "SKU biến thể đầu tiên")]
+        [StringLength(50, ErrorMessage = "SKU tối đa 50 ký tự.")]
+        [RegularExpression(@"[\x21-\x7E]+", ErrorMessage = "SKU dùng ký tự ASCII không có khoảng trắng.")]
+        public string InitialSku { get; set; }
+
+        [Display(Name = "Màu sắc")]
+        [StringLength(50, ErrorMessage = "Màu sắc tối đa 50 ký tự.")]
+        public string InitialMauSac { get; set; }
+
+        [Display(Name = "RAM (GB)")]
+        [Range(1, short.MaxValue, ErrorMessage = "RAM từ 1 đến 32767 GB hoặc để trống.")]
+        public short? InitialRAMGB { get; set; }
+
+        [Display(Name = "Bộ nhớ (GB)")]
+        [Range(1, short.MaxValue, ErrorMessage = "Bộ nhớ từ 1 đến 32767 GB hoặc để trống.")]
+        public short? InitialBoNhoGB { get; set; }
+
+        [Display(Name = "Giá nhập")]
+        [SqlCatalogPrice]
+        public decimal? InitialGiaNhap { get; set; }
+
+        [Display(Name = "Giá bán")]
+        [SqlCatalogPrice]
+        public decimal? InitialGiaBan { get; set; }
+
+        [Display(Name = "Hình ảnh sản phẩm")]
+        public HttpPostedFileBase InitialImageUpload { get; set; }
     }
 
     public class ProductVariantEditViewModel
@@ -77,7 +105,7 @@ namespace QuanLiDienThoaiDD.Areas.Admin.ViewModels
 
         [Display(Name = "Đường dẫn ảnh")]
         [StringLength(500, ErrorMessage = "Đường dẫn ảnh tối đa 500 ký tự.")]
-        [RegularExpression(@"/images/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*", ErrorMessage = "Dùng /images/ten-anh.jpg; thư mục/tên ảnh chỉ gồm chữ ASCII, số, _ hoặc -, tên ảnh có thể chứa dấu chấm. Không nhập URL ngoài hay đường dẫn lùi.")]
+        [RegularExpression(@"(?:/images/|/Content/images/)(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*", ErrorMessage = "Dùng /Content/images/ten-anh.jpg; thư mục/tên ảnh chỉ gồm chữ ASCII, số, _ hoặc -, tên ảnh có thể chứa dấu chấm. Không nhập URL ngoài hay đường dẫn lùi.")]
         public string HinhAnhUrl { get; set; }
 
         [Display(Name = "Tải ảnh mới")]

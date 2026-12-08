@@ -36,7 +36,7 @@ else
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
-                                        <img src="@Url.Content("~" + item.HinhAnhUrl)" class="rounded bg-light p-1"
+                                        <img src="@Url.Content(QuanLiDienThoaiDD.Helpers.ImagePathHelper.ToPublicUrl(item.HinhAnhUrl))" class="rounded bg-light p-1"
                                              style="width:80px; height:80px; object-fit:contain;" />
                                         <div>
                                             <div class="fw-bold">@item.TenSanPham</div>
@@ -48,6 +48,7 @@ else
                                 <td>
                                     @using (Html.BeginForm("CapNhat", "GioHang", FormMethod.Post, new { @class = "d-flex gap-1" }))
                                     {
+                            @Html.AntiForgeryToken()
                                         <input type="hidden" name="maBienSanPham" value="@item.MaBienSanPham" />
                                         <input type="number" name="soLuong" value="@item.SoLuong" min="1" class="form-control form-control-sm" style="width:70px;" />
                                         <button type="submit" class="btn btn-sm btn-outline-primary">Sửa</button>
@@ -55,7 +56,12 @@ else
                                 </td>
                                 <td class="text-danger fw-bold">@string.Format("{0:N0}", item.ThanhTien) đ</td>
                                 <td>
-                                    @Html.ActionLink("Xóa", "XoaMatHang", "GioHang", new { maBienSanPham = item.MaBienSanPham }, new { @class = "btn btn-sm btn-outline-danger", onclick = "return confirm('Xóa sản phẩm này khỏi giỏ hàng?');" })
+                                    using (Html.BeginForm("XoaMatHang", "GioHang", FormMethod.Post, new { @class = "d-inline", onsubmit = "return confirm('Xóa sản phẩm này khỏi giỏ hàng?');" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="maBienSanPham" value="@item.MaBienSanPham" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                    }
                                 </td>
                             </tr>
                         }
@@ -90,7 +96,11 @@ else
 
                     @Html.ActionLink("Thanh toán", "ThanhToan", "DatHang", null, new { @class = "btn btn-success w-100" })
                     @Html.ActionLink("Tiếp tục mua sắm", "Index", "SanPham", null, new { @class = "btn btn-outline-secondary w-100 mt-2" })
-                    @Html.ActionLink("Xóa toàn bộ giỏ hàng", "XoaGioHang", "GioHang", null, new { @class = "btn btn-link text-danger btn-sm w-100 mt-2", onclick = "return confirm('Xóa toàn bộ giỏ hàng?');" })
+                    @using (Html.BeginForm("XoaGioHang", "GioHang", FormMethod.Post, new { @class = "mt-2", onsubmit = "return confirm('Xóa toàn bộ giỏ hàng?');" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-clear-cart w-100"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1 1v2" /></svg><span>Xóa toàn bộ giỏ hàng</span></button>
+                    }
                 </div>
             </div>
         </div>

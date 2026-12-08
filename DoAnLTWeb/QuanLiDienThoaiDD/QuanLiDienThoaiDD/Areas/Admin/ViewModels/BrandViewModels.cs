@@ -36,7 +36,7 @@ namespace QuanLiDienThoaiDD.Areas.Admin.ViewModels
     public sealed class LogoPathAttribute : ValidationAttribute
     {
         public LogoPathAttribute()
-            : base("Nhập URL HTTP/HTTPS không có thông tin đăng nhập hoặc đường dẫn /images/... hay ~/images/...; không dùng đường dẫn lùi, dấu gạch chéo ngược hoặc khoảng trắng.") { }
+            : base("Nhập URL HTTP/HTTPS không có thông tin đăng nhập hoặc đường dẫn /Content/images/...; không dùng đường dẫn lùi, dấu gạch chéo ngược hoặc khoảng trắng.") { }
 
         public override bool IsValid(object value)
         {
@@ -53,10 +53,13 @@ namespace QuanLiDienThoaiDD.Areas.Admin.ViewModels
                     && !string.IsNullOrEmpty(uri.Host) && string.IsNullOrEmpty(uri.UserInfo);
 
             var local = path.StartsWith("~/", StringComparison.Ordinal) ? path.Substring(1) : path;
-            if (!local.StartsWith("/images/", StringComparison.Ordinal)
+            var isImagePath = local.StartsWith("/images/", StringComparison.Ordinal)
+                || local.StartsWith("/Content/images/", StringComparison.Ordinal);
+            if (!isImagePath
                 || !Uri.IsWellFormedUriString(local, UriKind.Relative)) return false;
             local = Uri.UnescapeDataString(local);
-            return local.Length > "/images/".Length && !local.Contains("\\") && !local.Contains("?") && !local.Contains("#")
+            return local.Length > (local.StartsWith("/Content/images/", StringComparison.Ordinal) ? "/Content/images/".Length : "/images/".Length)
+                && !local.Contains("\\") && !local.Contains("?") && !local.Contains("#")
                 && !local.Any(char.IsControl) && !local.Split('/').Any(x => x == ".." || x == ".");
         }
     }

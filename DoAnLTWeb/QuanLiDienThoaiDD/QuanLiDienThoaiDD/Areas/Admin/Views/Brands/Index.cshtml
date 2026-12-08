@@ -32,7 +32,9 @@
                     <td style="white-space: pre-wrap; overflow-wrap: anywhere;">@item.MoTa</td>
                     <td style="overflow-wrap: anywhere;">@item.LogoUrl</td>
                     <td>@(item.TrangThai ? "Đang sử dụng" : "Ngừng sử dụng")</td>
-                    <td>@Html.ActionLink("Chỉnh sửa", "Edit", new { id = item.MaThuongHieu }, new { aria_label = "Chỉnh sửa " + item.TenThuongHieu })</td>
+                    <td class="admin-table-actions">
+                        @Html.ActionLink("Chỉnh sửa", "Edit", new { id = item.MaThuongHieu }, new { @class = "btn btn-sm btn-product-edit", title = "Chỉnh sửa thương hiệu", aria_label = "Chỉnh sửa " + item.TenThuongHieu })
+                    </td>
                 </tr>
             }
             @if (!Model.Any())

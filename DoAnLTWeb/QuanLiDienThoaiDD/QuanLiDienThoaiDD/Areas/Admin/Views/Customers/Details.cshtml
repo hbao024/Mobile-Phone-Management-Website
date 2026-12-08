@@ -16,7 +16,7 @@
         <p class="text-muted mb-0">Ngày tham gia: @Model.NgayThamGia.ToString("dd/MM/yyyy HH:mm")</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="@Url.Action("Edit", "Customers", new { area = "Admin", id = Model.MaKH })" class="btn btn-outline-primary">✎ Chỉnh sửa thông tin</a>
+        <a href="@Url.Action("Edit", "Customers", new { area = "Admin", id = Model.MaKH })" class="btn btn-product-edit">✎ Chỉnh sửa thông tin</a>
         @using (Html.BeginForm("ToggleStatus", "Customers", new { area = "Admin", id = Model.MaKH }, FormMethod.Post, new { @class = "d-inline", onsubmit = "return confirm('Bạn có chắc muốn thay đổi trạng thái hoạt động của khách hàng này?');" }))
         {
             @Html.AntiForgeryToken()

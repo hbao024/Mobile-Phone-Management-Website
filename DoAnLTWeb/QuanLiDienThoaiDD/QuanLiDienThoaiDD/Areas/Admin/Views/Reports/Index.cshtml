@@ -10,6 +10,25 @@
         : 0;
 }
 
+<style>
+    /* Keep the report chart visible even when an older CSS bundle is cached. */
+    .report-bars { display: grid; gap: 4px; }
+    .report-bar-row { display: grid; grid-template-columns: minmax(150px, .85fr) minmax(180px, 1.35fr) minmax(175px, .9fr); align-items: center; gap: 16px; padding: 13px 0; border-bottom: 1px solid #e8ddd3; }
+    .report-bar-row:last-child { border-bottom: 0; }
+    .report-bar-label, .report-bar-value { min-width: 0; }
+    .report-bar-label strong, .report-bar-value strong { display: block; color: #3d2314; font-size: .84rem; }
+    .report-bar-label small, .report-bar-value small { display: block; margin-top: 4px; color: #8b7355; font-size: .74rem; }
+    .report-bar-value { text-align: right; }
+    .report-bar-value .text-success { color: #059669 !important; }
+    .report-bar-track { height: 18px; overflow: hidden; border: 1px solid #e8ddd3; border-radius: 999px; background: #fbf5ef; }
+    .report-bar-fill { height: 100%; min-width: 4px; border-radius: inherit; background: linear-gradient(90deg, #c26b2c, #8b4513); transition: width .25s ease; }
+    @@media (max-width: 760px) {
+        .report-bar-row { grid-template-columns: 1fr; gap: 8px; }
+        .report-bar-value { text-align: left; }
+        .report-bar-track { height: 14px; }
+    }
+</style>
+
 <div class="dashboard-heading">
     <div>
         <h1>Báo cáo doanh thu &amp; Thống kê bán hàng</h1>

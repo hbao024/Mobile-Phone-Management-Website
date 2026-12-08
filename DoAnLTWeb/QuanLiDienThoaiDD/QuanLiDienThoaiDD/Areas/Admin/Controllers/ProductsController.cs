@@ -2,6 +2,7 @@ using System;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
+using System.IO;
 using System.Linq;
 using System.Web.Mvc;
 using QuanLiDienThoaiDD.Areas.Admin.ViewModels;
@@ -85,12 +86,13 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                 if (db.SANPHAMs.Any(x => x.MaSanPham == model.MaSanPham))
                     ModelState.AddModelError("MaSanPham", "Mã sản phẩm đã tồn tại.");
                 ValidateChoices(model, null);
+                ValidateInitialVariant(model);
                 if (ModelState.IsValid)
                 {
                     var product = new SANPHAM { MaSanPham = model.MaSanPham, NgayTao = DateTime.Now };
                     Apply(product, model);
                     db.SANPHAMs.Add(product);
-                    if (TrySave()) return RedirectToAction("Index");
+                    if (TrySaveWithInitialVariant(product, model)) return RedirectToAction("Index");
                 }
             }
             Choices(null);
@@ -166,7 +168,106 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
             model.MaNCCMacDinh = string.IsNullOrWhiteSpace(model.MaNCCMacDinh) ? null : model.MaNCCMacDinh.Trim();
             model.MoTa = string.IsNullOrWhiteSpace(model.MoTa) ? null : model.MoTa.Trim();
             var create = model as ProductViewModel;
-            if (create != null) create.MaSanPham = create.MaSanPham == null ? null : create.MaSanPham.Trim();
+            if (create != null)
+            {
+                create.MaSanPham = create.MaSanPham == null ? null : create.MaSanPham.Trim();
+                create.InitialSku = string.IsNullOrWhiteSpace(create.InitialSku) ? null : create.InitialSku.Trim();
+                create.InitialMauSac = string.IsNullOrWhiteSpace(create.InitialMauSac) ? null : create.InitialMauSac.Trim();
+            }
+        }
+
+        private void ValidateInitialVariant(ProductViewModel model)
+        {
+            if (!HasInitialVariant(model)) return;
+            if (string.IsNullOrWhiteSpace(model.InitialSku))
+                ModelState.AddModelError("InitialSku", "Vui lòng nhập SKU cho biến thể đầu tiên.");
+            if (!model.InitialGiaNhap.HasValue)
+                ModelState.AddModelError("InitialGiaNhap", "Vui lòng nhập giá nhập cho biến thể đầu tiên.");
+            if (!model.InitialGiaBan.HasValue)
+                ModelState.AddModelError("InitialGiaBan", "Vui lòng nhập giá bán cho biến thể đầu tiên.");
+            if (!string.IsNullOrWhiteSpace(model.InitialSku)
+                && db.BIENSANPHAMs.Any(x => x.SKU == model.InitialSku))
+                ModelState.AddModelError("InitialSku", "SKU đã tồn tại, kể cả ở sản phẩm khác hoặc biến thể ngừng kinh doanh.");
+        }
+
+        private static bool HasInitialVariant(ProductViewModel model)
+        {
+            return model.InitialImageUpload != null
+                || !string.IsNullOrWhiteSpace(model.InitialSku)
+                || !string.IsNullOrWhiteSpace(model.InitialMauSac)
+                || model.InitialRAMGB.HasValue
+                || model.InitialBoNhoGB.HasValue
+                || model.InitialGiaNhap.HasValue
+                || model.InitialGiaBan.HasValue;
+        }
+
+        private bool TrySaveWithInitialVariant(SANPHAM product, ProductViewModel model)
+        {
+            string uploaded = null;
+            string directory = null;
+            var saved = false;
+            try
+            {
+                if (HasInitialVariant(model))
+                {
+                    var variant = new BIENSANPHAM
+                    {
+                        MaBienSanPham = model.MaSanPham + "-MAIN",
+                        MaSanPham = model.MaSanPham,
+                        SKU = model.InitialSku,
+                        MauSac = model.InitialMauSac,
+                        RAMGB = model.InitialRAMGB,
+                        BoNhoGB = model.InitialBoNhoGB,
+                        GiaNhap = model.InitialGiaNhap.Value,
+                        GiaBan = model.InitialGiaBan.Value,
+                        TrangThai = model.TrangThai
+                    };
+
+                    if (model.InitialImageUpload != null)
+                    {
+                        try
+                        {
+                            directory = Server.MapPath("~" + VariantImageStorage.UrlFolder);
+                            uploaded = VariantImageStorage.Save(model.InitialImageUpload, directory);
+                        }
+                        catch (InvalidDataException ex)
+                        {
+                            ModelState.AddModelError("InitialImageUpload", ex.Message);
+                            return false;
+                        }
+                        catch (IOException)
+                        {
+                            ModelState.AddModelError("InitialImageUpload", "Không lưu được hình ảnh. Vui lòng thử lại hoặc liên hệ quản trị.");
+                            return false;
+                        }
+                        catch (UnauthorizedAccessException)
+                        {
+                            ModelState.AddModelError("InitialImageUpload", "Không có quyền lưu hình ảnh. Vui lòng liên hệ quản trị.");
+                            return false;
+                        }
+                        catch (ArgumentException)
+                        {
+                            ModelState.AddModelError("InitialImageUpload", "Tên hoặc dữ liệu hình ảnh không hợp lệ.");
+                            return false;
+                        }
+                        variant.HinhAnhUrl = uploaded;
+                    }
+
+                    db.BIENSANPHAMs.Add(variant);
+                }
+
+                saved = TrySave();
+                return saved;
+            }
+            finally
+            {
+                if (!saved && uploaded != null)
+                {
+                    VariantImageStorage.TryDiscard(uploaded, directory, url =>
+                        db.BIENSANPHAMs.AsNoTracking().Any(x => x.HinhAnhUrl == url)
+                        || db.THUONGHIEUx.AsNoTracking().Any(x => x.LogoUrl == url || x.LogoUrl == "~" + url));
+                }
+            }
         }
 
         private static void Apply(SANPHAM product, ProductEditViewModel model)

@@ -1,18 +1,152 @@
 @model QuanLiDienThoaiDD.Areas.Admin.ViewModels.InventoryAdjustmentViewModel
-@{ ViewBag.Title = "Điều chỉnh tồn kho"; }
-<h1>Điều chỉnh tồn kho: @ViewBag.SKU</h1>
-<p>Mã biến thể: @ViewBag.VariantId. Chỉ nhập chênh lệch kiểm kê; số lượng đang đặt được giữ nguyên. Thiếu bản ghi tồn chỉ được tạo khi điều chỉnh tăng.</p>
-@using (Html.BeginForm("Adjust", "Inventory", new { id = (string)ViewBag.VariantId }, FormMethod.Post, null))
-{
-    @Html.AntiForgeryToken()
-    @Html.ValidationSummary(false, "", new { @class = "text-danger", role = "alert" })
-    @Html.HiddenFor(m => m.OperationToken)
-    <label for="Type">Loại điều chỉnh</label>
-    @Html.DropDownListFor(m => m.Type, new[] { new SelectListItem { Value = "DIEU_CHINH_TANG", Text = "Tăng tồn" }, new SelectListItem { Value = "DIEU_CHINH_GIAM", Text = "Giảm tồn" } })
-    <label for="Quantity">Số lượng</label>
-    @Html.TextBoxFor(m => m.Quantity, new { type = "number", min = "1", max = "2147483647", step = "1", required = "required" })
-    <label for="Reason">Lý do kiểm kê</label>
-    @Html.TextAreaFor(m => m.Reason, new { maxlength = "450", required = "required" })
-    <button type="submit" class="btn btn-primary">Ghi điều chỉnh</button>
+@{
+    ViewBag.Title = "Điều chỉnh tồn kho";
+    var variantId = (string)ViewBag.VariantId;
+    var sku = (string)ViewBag.SKU;
+    var productName = ViewBag.ProductName as string;
+    var variantSpecs = ViewBag.VariantSpecs as string;
+    var currentStock = ViewBag.CurrentStock as int?;
+    var reservedStock = ViewBag.ReservedStock as int?;
+    var hasStockRecord = ViewBag.HasStockRecord != null && (bool)ViewBag.HasStockRecord;
 }
-<p>@Html.ActionLink("Xem lịch sử điều chỉnh", "History", new { id = (string)ViewBag.VariantId }) | @Html.ActionLink("Về tồn kho", "Index")</p>
+
+<style>
+    /* Inventory Adjust fallback styles (cache-safe with MobileHub light & dark CSS variables) */
+    .inventory-adjust-page { max-width: 920px; }
+    .inventory-adjust-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+    .inventory-adjust-header h1 { margin: 4px 0 6px; font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--ink); }
+    .inventory-adjust-subtitle { margin: 0; color: var(--muted); font-size: .94rem; }
+    .inventory-adjust-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .inventory-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .inventory-summary-item { padding: 15px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .inventory-summary-item span { display: block; color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .inventory-summary-item strong { display: block; margin-top: 6px; color: var(--ink); font-size: 1.15rem; word-break: break-word; }
+    .inventory-summary-item strong.is-highlight { color: var(--primary); font-size: 1.35rem; }
+    .inventory-summary-item small { display: block; margin-top: 3px; color: var(--muted); font-size: .76rem; }
+    .inventory-note-banner { padding: 13px 16px; margin-bottom: 20px; border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: 12px; background: var(--card); color: var(--muted); font-size: .88rem; line-height: 1.55; }
+    .inventory-adjust-card { padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 10px 25px rgba(61, 35, 20, .06); }
+    .inventory-adjust-card .form-label { font-weight: 700; color: var(--ink); margin-bottom: 7px; }
+    .inventory-adjust-card .form-control,
+    .inventory-adjust-card .form-select,
+    .inventory-adjust-card textarea { width: 100%; max-width: none; }
+    .inventory-adjust-card textarea { min-height: 112px; resize: vertical; }
+    .inventory-adjust-card .form-text { color: var(--muted); font-size: .8rem; margin-top: 5px; }
+    .inventory-adjust-card .validation-summary-valid { display: none; }
+    .inventory-adjust-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .inventory-adjust-actions .btn-primary { min-width: 160px; font-weight: 700; }
+    @@media (max-width: 720px) {
+        .inventory-summary-grid { grid-template-columns: 1fr; }
+        .inventory-adjust-card { padding: 18px; }
+    }
+</style>
+
+<div class="products-page inventory-adjust-page">
+    <div class="inventory-adjust-header">
+        <div>
+            <div class="topbar-eyebrow">QUẢN LÝ KHO · KIỂM KÊ</div>
+            <h1>Điều chỉnh tồn kho: @sku</h1>
+            <p class="inventory-adjust-subtitle">
+                @if (!string.IsNullOrWhiteSpace(productName))
+                {
+                    <strong>@productName</strong>
+                    if (!string.IsNullOrWhiteSpace(variantSpecs))
+                    {
+                        <span> · @variantSpecs</span>
+                    }
+                    <span> · </span>
+                }
+                Mã biến thể: <code>@variantId</code>
+            </p>
+        </div>
+        <div class="inventory-adjust-nav">
+            @Html.ActionLink("Xem lịch sử điều chỉnh", "History", new { id = variantId }, new { @class = "btn btn-outline-warm" })
+            @Html.ActionLink("← Về tồn kho", "Index", null, new { @class = "btn btn-outline-secondary" })
+        </div>
+    </div>
+
+    <div class="inventory-summary-grid">
+        <div class="inventory-summary-item">
+            <span>Mã biến thể / SKU</span>
+            <strong>@sku</strong>
+            <small>ID: @variantId</small>
+        </div>
+        <div class="inventory-summary-item">
+            <span>Số lượng tồn hiện tại</span>
+            <strong class="is-highlight">@(currentStock.HasValue ? currentStock.Value.ToString("N0") : (hasStockRecord ? "0" : "Chưa có TONKHO"))</strong>
+            <small>@(hasStockRecord ? "Đang có bản ghi trong bảng TONKHO" : "Bản ghi tồn chỉ được tạo khi tăng tồn")</small>
+        </div>
+        <div class="inventory-summary-item">
+            <span>Số lượng đang đặt</span>
+            <strong>@(reservedStock.HasValue ? reservedStock.Value.ToString("N0") : "—")</strong>
+            <small>Được giữ nguyên khi điều chỉnh kiểm kê</small>
+        </div>
+    </div>
+
+    <div class="inventory-note-banner">
+        Chỉ nhập <strong>chênh lệch kiểm kê</strong> (số nguyên dương); hệ thống sẽ cộng hoặc trừ trực tiếp vào số lượng tồn hiện có và ghi nhật ký kiểm kê.
+        Nếu biến thể chưa có bản ghi tồn kho, hệ thống chỉ cho phép tạo mới khi chọn <strong>Tăng tồn</strong>.
+    </div>
+
+    <section class="inventory-adjust-card">
+        @using (Html.BeginForm("Adjust", "Inventory", new { id = variantId }, FormMethod.Post, null))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "alert alert-danger mb-3", role = "alert" })
+            @Html.HiddenFor(m => m.OperationToken)
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="Type">Loại điều chỉnh</label>
+                    @Html.DropDownListFor(
+                        m => m.Type,
+                        new[]
+                        {
+                            new SelectListItem { Value = "DIEU_CHINH_TANG", Text = "Tăng tồn (+)" },
+                            new SelectListItem { Value = "DIEU_CHINH_GIAM", Text = "Giảm tồn (-)" }
+                        },
+                        new { @class = "form-select" })
+                    @Html.ValidationMessageFor(m => m.Type, "", new { @class = "text-danger small d-block mt-1" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="Quantity">Số lượng chênh lệch</label>
+                    @Html.TextBoxFor(
+                        m => m.Quantity,
+                        new
+                        {
+                            @class = "form-control",
+                            type = "number",
+                            min = "1",
+                            max = "2147483647",
+                            step = "1",
+                            required = "required",
+                            placeholder = "Nhập số lượng nguyên dương (vd: 1, 5...)"
+                        })
+                    @Html.ValidationMessageFor(m => m.Quantity, "", new { @class = "text-danger small d-block mt-1" })
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="Reason">Lý do kiểm kê</label>
+                    @Html.TextAreaFor(
+                        m => m.Reason,
+                        new
+                        {
+                            @class = "form-control",
+                            maxlength = "450",
+                            rows = "4",
+                            required = "required",
+                            placeholder = "Ví dụ: Kiểm kê thực tế cuối ngày lệch 1 máy do..."
+                        })
+                    <div class="form-text">Bắt buộc nhập lý do (tối đa 450 ký tự) để lưu vết trong lịch sử giao dịch kho.</div>
+                    @Html.ValidationMessageFor(m => m.Reason, "", new { @class = "text-danger small d-block mt-1" })
+                </div>
+            </div>
+
+            <div class="inventory-adjust-actions">
+                <button type="submit" class="btn btn-primary">Ghi điều chỉnh</button>
+                @Html.ActionLink("Xem lịch sử điều chỉnh", "History", new { id = variantId }, new { @class = "btn btn-outline-warm" })
+                @Html.ActionLink("Hủy / Về tồn kho", "Index", null, new { @class = "btn btn-outline-secondary" })
+            </div>
+        }
+    </section>
+</div>

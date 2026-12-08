@@ -20,75 +20,99 @@
         (function () {
             var theme = localStorage.getItem('mobilehub_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
             document.documentElement.setAttribute('data-theme', theme);
+            document.addEventListener('DOMContentLoaded', syncThemeIcons);
         })();
+        function syncThemeIcons() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.theme-icon-sun').forEach(function (icon) {
+                icon.style.display = isDark ? 'none' : 'inline-flex';
+            });
+            document.querySelectorAll('.theme-icon-moon').forEach(function (icon) {
+                icon.style.display = isDark ? 'inline-flex' : 'none';
+            });
+        }
         function toggleTheme() {
             var current = document.documentElement.getAttribute('data-theme') || 'light';
             var next = current === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', next);
             localStorage.setItem('mobilehub_theme', next);
+            syncThemeIcons();
         }
     </script>
-    @Styles.Render("~/Content/css")
+    @Styles.Render("~/Content/css-v4")
     @Scripts.Render("~/bundles/modernizr")
 </head>
 <body class="@(laTrangXacThuc ? "auth-body" : "")">
 
-    <nav class="navbar mobile-navbar d-none d-sm-block">
-        <div class="container d-flex align-items-center flex-nowrap">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="@Url.Action("Index", "Home")">
+    <nav class="navbar navbar-expand-xl navbar-dark mobile-navbar d-none d-sm-block">
+        <div class="container-xxl px-3 px-xxl-4">
+            <a class="navbar-brand d-flex align-items-center gap-2 flex-shrink-0" href="@Url.Action("Index", "Home")">
                 <span class="brand-mark">M</span>
                 <span>MobileHub</span>
             </a>
 
-            <ul class="navbar-nav flex-row flex-grow-1 ms-4 gap-2">
-                <li class="nav-item">@Html.ActionLink("Trang chủ", "Index", "Home", new { area = "" }, new { @class = "nav-link px-3" })</li>
-                <li class="nav-item">@Html.ActionLink("Sản phẩm", "Index", "SanPham", new { area = "" }, new { @class = "nav-link px-3" })</li>
-                <li class="nav-item">@Html.ActionLink("Giới thiệu", "About", "Home", new { area = "" }, new { @class = "nav-link px-3" })</li>
-                <li class="nav-item">@Html.ActionLink("Liên hệ", "Contact", "Home", new { area = "" }, new { @class = "nav-link px-3" })</li>
-            </ul>
-
-            <form class="d-flex me-3" action="@Url.Action("TimKiem", "SanPham", new { area = "" })" method="get">
-                <input class="form-control form-control-sm me-1" style="width: 170px;" type="search" name="keyword"
-                       value="@Request.QueryString["keyword"]" placeholder="Tìm điện thoại..." />
-                <button class="btn btn-sm btn-warning" type="submit">Tìm</button>
-            </form>
-
-            <div class="d-flex align-items-center gap-2 me-3">
-                @Html.Action("_CartSummary", "GioHang", new { area = "" })
-            </div>
-
-            <button type="button" class="theme-toggle-btn me-3" onclick="toggleTheme()" aria-label="Đổi giao diện sáng/tối" title="Chuyển chế độ sáng/tối">
-                <span class="theme-icon-sun">☀️</span>
-                <span class="theme-icon-moon">🌙</span>
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar" aria-expanded="false" aria-label="Mở menu điều hướng">
+                <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="d-flex align-items-center gap-2 text-nowrap">
-                @if (User.Identity.IsAuthenticated)
-                {
-                    if (User.IsInRole("ADMIN"))
-                    {
-                        @Html.ActionLink("Quản trị", "Index", "Dashboard", new { area = "Admin" }, new { @class = "btn btn-sm btn-light" })
-                    }
-                    @Html.ActionLink("Đơn hàng của tôi", "LichSu", "LichSuMuaHang", new { area = "" }, new { @class = "btn btn-sm btn-outline-light" })
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto ms-xl-3 gap-1">
+                    <li class="nav-item">@Html.ActionLink("Trang chủ", "Index", "Home", new { area = "" }, new { @class = "nav-link text-nowrap" })</li>
+                    <li class="nav-item">@Html.ActionLink("Sản phẩm", "Index", "SanPham", new { area = "" }, new { @class = "nav-link text-nowrap" })</li>
+                    <li class="nav-item">@Html.ActionLink("Giới thiệu", "About", "Home", new { area = "" }, new { @class = "nav-link text-nowrap" })</li>
+                    <li class="nav-item">@Html.ActionLink("Liên hệ", "Contact", "Home", new { area = "" }, new { @class = "nav-link text-nowrap" })</li>
+                </ul>
 
-                    <div class="d-flex align-items-center gap-2 ps-3 border-start border-secondary">
-                        <span class="rounded-circle bg-warning text-dark fw-bold d-inline-flex align-items-center justify-content-center" style="width:32px; height:32px;">
-                            @User.Identity.Name.Substring(0, 1).ToUpper()
-                        </span>
-                        <span class="navbar-user">@User.Identity.Name</span>
+                <div class="navbar-actions d-flex flex-column flex-xl-row align-items-stretch align-items-xl-center gap-2 mt-3 mt-xl-0">
+                    <form class="d-flex flex-shrink-0" action="@Url.Action("TimKiem", "SanPham", new { area = "" })" method="get">
+                        <input class="form-control form-control-sm me-1 navbar-search-input" type="search" name="keyword"
+                               value="@Request.QueryString["keyword"]" placeholder="Tìm điện thoại..." />
+                        <button class="btn btn-sm btn-warning text-nowrap" type="submit">Tìm</button>
+                    </form>
+
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        @Html.Action("_CartSummary", "GioHang", new { area = "" })
+
+                        <button type="button" class="theme-toggle-btn flex-shrink-0" onclick="toggleTheme()" aria-label="Đổi giao diện sáng/tối" title="Chuyển chế độ sáng/tối">
+                            <span class="theme-icon-sun">☀️</span>
+                            <span class="theme-icon-moon">🌙</span>
+                        </button>
                     </div>
 
-                    using (Html.BeginForm("Logout", "Account", new { area = "" }, FormMethod.Post, new { @class = "d-inline", onsubmit = "return confirm('Bạn có chắc muốn đăng xuất không?');" }))
-                    {
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-sm btn-outline-light">Đăng xuất</button>
-                    }
-                }
-                else
-                {
-                    @Html.ActionLink("Đăng nhập", "Login", "Account", new { area = "" }, new { @class = "btn btn-sm btn-light" })
-                    @Html.ActionLink("Đăng ký", "DangKy", "KhachHang", new { area = "" }, new { @class = "btn btn-sm btn-outline-light" })
-                }
+                    <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 text-nowrap flex-shrink-0">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            if (User.IsInRole("ADMIN"))
+                            {
+                                @Html.ActionLink("Quản trị", "Index", "Dashboard", new { area = "Admin" }, new { @class = "btn btn-sm btn-light" })
+                            }
+                            else if (User.IsInRole("NHANVIEN"))
+                            {
+                                @Html.ActionLink("Khu vực nhân viên", "Index", "Orders", new { area = "Admin" }, new { @class = "btn btn-sm btn-light" })
+                            }
+                            @Html.ActionLink("Đơn hàng của tôi", "LichSu", "LichSuMuaHang", new { area = "" }, new { @class = "btn btn-sm btn-outline-light" })
+
+                            <div class="d-flex align-items-center gap-2 ps-xl-2 border-start-xl border-secondary">
+                                <span class="rounded-circle bg-warning text-dark fw-bold d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:30px; height:30px;">
+                                    @(string.IsNullOrEmpty(User.Identity.Name) ? "U" : User.Identity.Name.Substring(0, 1).ToUpper())
+                                </span>
+                                <span class="navbar-user" title="@User.Identity.Name">@User.Identity.Name</span>
+                            </div>
+
+                            using (Html.BeginForm("Logout", "Account", new { area = "" }, FormMethod.Post, new { @class = "d-inline", onsubmit = "return confirm('Bạn có chắc muốn đăng xuất không?');" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-light">Đăng xuất</button>
+                            }
+                        }
+                        else
+                        {
+                            @Html.ActionLink("Đăng nhập", "Login", "Account", new { area = "" }, new { @class = "btn btn-sm btn-light" })
+                            @Html.ActionLink("Đăng ký", "DangKy", "KhachHang", new { area = "" }, new { @class = "btn btn-sm btn-outline-light" })
+                        }
+                    </div>
+                </div>
             </div>
         </div>
     </nav>
@@ -174,6 +198,10 @@
                 if (User.IsInRole("ADMIN"))
                 {
                     @Html.ActionLink("Quản trị", "Index", "Dashboard", new { area = "Admin" }, new { @class = "btn btn-light border" })
+                }
+                else if (User.IsInRole("NHANVIEN"))
+                {
+                    @Html.ActionLink("Khu vực nhân viên", "Index", "Orders", new { area = "Admin" }, new { @class = "btn btn-light border" })
                 }
                 @Html.ActionLink("Đơn hàng của tôi", "LichSu", "LichSuMuaHang", new { area = "" }, new { @class = "btn btn-light border" })
 

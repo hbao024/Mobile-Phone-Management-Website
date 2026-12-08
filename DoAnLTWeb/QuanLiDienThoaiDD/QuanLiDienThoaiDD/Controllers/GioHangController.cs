@@ -9,6 +9,8 @@ namespace QuanLiDienThoaiDD.Controllers
 {
     public class GioHangController : Controller
     {
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult ThemMatHang(string maBienSanPham)
         {
             GioHangTam gh = (GioHangTam)Session["gh"];
@@ -48,6 +50,8 @@ namespace QuanLiDienThoaiDD.Controllers
         }
 
         // xóa 1 sản phẩm khỏi giỏ
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult XoaMatHang(string maBienSanPham)
         {
             GioHangTam gh = (GioHangTam)Session["gh"];
@@ -61,6 +65,7 @@ namespace QuanLiDienThoaiDD.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult CapNhat(string maBienSanPham, int soLuong)
         {
             GioHangTam gh = (GioHangTam)Session["gh"];
@@ -73,6 +78,8 @@ namespace QuanLiDienThoaiDD.Controllers
             return RedirectToAction("XemGioHang");
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult XoaGioHang()
         {
             GioHangTam gh = (GioHangTam)Session["gh"];

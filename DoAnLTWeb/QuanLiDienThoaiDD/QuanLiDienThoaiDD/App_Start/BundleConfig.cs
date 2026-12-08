@@ -22,7 +22,11 @@ namespace QuanLiDienThoaiDD
             bundles.Add(new Bundle("~/bundles/bootstrap").Include(
                       "~/Scripts/bootstrap.js"));
 
-            bundles.Add(new StyleBundle("~/Content/css").Include(
+            bundles.Add(new StyleBundle("~/Content/css-v3").Include(
+                      "~/Content/bootstrap.css",
+                      "~/Content/site.css"));
+
+            bundles.Add(new StyleBundle("~/Content/css-v4").Include(
                       "~/Content/bootstrap.css",
                       "~/Content/site.css"));
         }

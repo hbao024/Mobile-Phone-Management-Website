@@ -1,4 +1,5 @@
-﻿@{
+@model List<QuanLiDienThoaiDD.Models.SANPHAM>
+@{
     ViewBag.Title = "Trang chủ";
 }
 
@@ -14,5 +15,32 @@
             <div class="device-glow"></div>
             <div class="device-shape"><div class="device-camera"></div></div>
         </div>
+    </section>
+
+    <section class="container py-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+            <div>
+                <span class="eyebrow">MOBILEHUB PICKS</span>
+                <h2 class="mb-1">Sản phẩm nổi bật</h2>
+                <p class="text-muted mb-0">Một số sản phẩm đang có sẵn tại MobileHub.</p>
+            </div>
+            <a href="@Url.Action("Index", "SanPham")" class="btn btn-outline-dark">Xem tất cả sản phẩm</a>
+        </div>
+
+        @if (Model == null || Model.Count == 0) 
+        {
+            <div class="alert alert-info">Hiện chưa có sản phẩm đang kinh doanh.</div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var sp in Model.Take(6))
+                {
+                    <div class="col-6 col-lg-4">
+                        @Html.Partial("_ProductCard", sp, new ViewDataDictionary { { "ImageHeight", 180 }, { "TitleTag", "h5" } })
+                    </div>
+                }
+            </div>
+        }
     </section>
 </main>

@@ -1,5 +1,6 @@
 ﻿using QuanLiDienThoaiDD.Models;
 using QuanLiDienThoaiDD.ViewModels;
+using QuanLiDienThoaiDD.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,7 +16,7 @@ namespace QuanLiDienThoaiDD.Controllers
         public ActionResult Index()
         {
             List<SANPHAM> ds = data.SANPHAMs
-                .Where(s => s.TrangThai == true && s.BIENSANPHAMs.Count() > 0)
+                .Where(s => s.TrangThai && s.BIENSANPHAMs.Any(b => b.TrangThai))
                 .OrderBy(s => s.TenSanPham)
                 .ToList();
 
@@ -41,7 +42,23 @@ namespace QuanLiDienThoaiDD.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            TempData["ContactSuccess"] = "Cảm ơn bạn đã liên hệ. MobileHub sẽ phản hồi trong thời gian sớm nhất.";
+            try
+            {
+                ContactMessageService.Create(
+                    data,
+                    model.HoTen.Trim(),
+                    model.Email.Trim().ToLowerInvariant(),
+                    string.IsNullOrWhiteSpace(model.SoDienThoai) ? null : model.SoDienThoai.Trim(),
+                    model.NoiDung.Trim());
+
+                TempData["ContactSuccess"] = "Đã gửi thông tin liên hệ thành công. MobileHub sẽ phản hồi trong thời gian sớm nhất.";
+            }
+            catch (Exception)
+            {
+                ModelState.AddModelError(string.Empty, "Chưa thể lưu thông tin liên hệ. Vui lòng thử lại sau.");
+                return View(model);
+            }
+
             return RedirectToAction("Contact");
         }
     }

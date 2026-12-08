@@ -5,6 +5,7 @@ using System.Linq;
 using System.Web.Mvc;
 using QuanLiDienThoaiDD.Areas.Admin.ViewModels;
 using QuanLiDienThoaiDD.Models;
+using QuanLiDienThoaiDD.Services;
 
 namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
 {
@@ -319,26 +320,10 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                     AdminStatusHelper.ResolveCurrentActor(db, User.Identity.Name, out currentAccountId, out currentStaffId);
                     var now = DateTime.Now;
 
-                    // Trường hợp 1: Xác nhận đơn hàng (CHO_XAC_NHAN -> DA_XAC_NHAN) => Kiểm tra & Trừ tồn kho qua InventoryService
+                    // Trường hợp 1: Xác nhận đơn hàng. Đơn online đã giữ hàng sẽ tiêu thụ phần giữ;
+                    // đơn cũ/đơn tạo tại quản trị không có bản ghi giữ thì kiểm tra tồn khả dụng.
                     if (oldStatus == "CHO_XAC_NHAN" && targetStatus == "DA_XAC_NHAN")
                     {
-                        foreach (var item in order.CHITIETDONHANGs)
-                        {
-                            var stock = db.TONKHOes.FirstOrDefault(x => x.MaBienSanPham == item.MaBienSanPham);
-                            var currentStock = stock != null ? stock.SoLuongTon : 0;
-                            if (stock == null || currentStock < item.SoLuong)
-                            {
-                                tx.Rollback();
-                                TempData["ErrorMessage"] = string.Format(
-                                    "Không thể xác nhận đơn hàng! Sản phẩm '{0}' ({1}) chỉ còn {2} trong kho, nhưng đơn hàng cần {3}.",
-                                    item.TenSanPham,
-                                    item.MaBienSanPham,
-                                    currentStock,
-                                    item.SoLuong);
-                                return RedirectToAction("Details", new { id });
-                            }
-                        }
-
                         var inventoryService = new InventoryService();
                         var staffId = string.IsNullOrWhiteSpace(currentStaffId)
                             ? (db.NHANVIENs.Where(x => x.TrangThai).Select(x => x.MaNV).FirstOrDefault() ?? "NV001")
@@ -346,6 +331,12 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
 
                         foreach (var item in order.CHITIETDONHANGs)
                         {
+                            var wasReserved = StockReservationService.ConsumeReserved(
+                                tx.UnderlyingTransaction,
+                                order.MaDonHang,
+                                item.MaBienSanPham,
+                                item.SoLuong);
+
                             inventoryService.Apply(tx.UnderlyingTransaction, new InventoryChange
                             {
                                 OperationId = Guid.NewGuid(),
@@ -354,7 +345,8 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                                 Quantity = item.SoLuong,
                                 StaffId = staffId,
                                 OrderId = order.MaDonHang,
-                                Reason = "Trừ tồn kho khi xác nhận đơn hàng " + order.MaDonHang
+                                Reason = "Trừ tồn kho khi xác nhận đơn hàng " + order.MaDonHang,
+                                RequireAvailable = !wasReserved
                             });
                         }
                     }
@@ -387,6 +379,17 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                                     OrderId = order.MaDonHang,
                                     Reason = "Hoàn trả tồn kho do hủy đơn hàng " + order.MaDonHang
                                 });
+                            }
+                        }
+                        else if (oldStatus == "CHO_XAC_NHAN")
+                        {
+                            foreach (var item in order.CHITIETDONHANGs)
+                            {
+                                StockReservationService.Release(
+                                    tx.UnderlyingTransaction,
+                                    order.MaDonHang,
+                                    item.MaBienSanPham,
+                                    item.SoLuong);
                             }
                         }
 
@@ -524,7 +527,7 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                         string currentStaffId;
                         AdminStatusHelper.ResolveCurrentActor(db, User.Identity.Name, out currentAccountId, out currentStaffId);
 
-                        var nextOrderId = GenerateNextOrderId(db);
+                        var nextOrderId = DocumentNumberService.NextOrderId(db);
                         decimal tamTinh = 0m;
                         var orderDetails = new List<CHITIETDONHANG>();
 
@@ -532,25 +535,15 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                         {
                             var variant = db.BIENSANPHAMs
                                 .Include(x => x.SANPHAM)
-                                .Include(x => x.TONKHO)
-                                .FirstOrDefault(x => x.MaBienSanPham == kvp.Key && x.TrangThai);
+                                .FirstOrDefault(x => x.MaBienSanPham == kvp.Key
+                                    && x.TrangThai
+                                    && x.SANPHAM != null
+                                    && x.SANPHAM.TrangThai);
 
                             if (variant == null)
                             {
                                 tx.Rollback();
                                 ModelState.AddModelError(string.Empty, "Không tìm thấy biến thể sản phẩm: " + kvp.Key);
-                                PopulateCreateOrderOptions(db, model);
-                                return View(model);
-                            }
-
-                            var currentStock = variant.TONKHO != null ? variant.TONKHO.SoLuongTon : 0;
-                            if (currentStock < kvp.Value)
-                            {
-                                tx.Rollback();
-                                ModelState.AddModelError(
-                                    string.Empty,
-                                    string.Format("Sản phẩm {0} ({1}) chỉ còn {2} trong kho (yêu cầu {3}).",
-                                        variant.SANPHAM.TenSanPham, variant.SKU, currentStock, kvp.Value));
                                 PopulateCreateOrderOptions(db, model);
                                 return View(model);
                             }
@@ -614,6 +607,9 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                             GhiChu = "Khởi tạo đơn hàng tại trang Quản trị"
                         });
 
+                        // Save the order before writing inventory logs because GIAODICHKHO.MaDonHang is an FK.
+                        db.SaveChanges();
+
                         if (model.XacNhanNgay)
                         {
                             var inventoryService = new InventoryService();
@@ -631,7 +627,8 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                                     Quantity = detail.SoLuong,
                                     StaffId = staffId,
                                     OrderId = nextOrderId,
-                                    Reason = "Trừ tồn kho khi tạo và xác nhận ngay đơn hàng " + nextOrderId
+                                    Reason = "Trừ tồn kho khi tạo và xác nhận ngay đơn hàng " + nextOrderId,
+                                    RequireAvailable = true
                                 });
                             }
 
@@ -647,6 +644,17 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                         }
 
                         db.SaveChanges();
+                        if (!model.XacNhanNgay)
+                        {
+                            foreach (var detail in orderDetails)
+                            {
+                                StockReservationService.Reserve(
+                                    tx.UnderlyingTransaction,
+                                    nextOrderId,
+                                    detail.MaBienSanPham,
+                                    detail.SoLuong);
+                            }
+                        }
                         tx.Commit();
 
                         TempData["SuccessMessage"] = string.Format(
@@ -697,7 +705,9 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
                     TenHienThi = BuildVariantDisplayName(x),
                     GiaNhap = x.GiaNhap,
                     GiaBan = x.GiaBan,
-                    SoLuongTon = x.TONKHO != null ? x.TONKHO.SoLuongTon : 0
+                    SoLuongTon = x.TONKHO != null
+                        ? Math.Max(0, x.TONKHO.SoLuongTon - x.TONKHO.SoLuongDangDat)
+                        : 0
                 })
                 .ToList();
         }
@@ -716,24 +726,5 @@ namespace QuanLiDienThoaiDD.Areas.Admin.Controllers
             return string.Join(" - ", parts);
         }
 
-        private static string GenerateNextOrderId(QLHANGHOA_PHUKIEN_WEBEntities db)
-        {
-            var existingIds = db.DONHANGs
-                .Where(x => x.MaDonHang.StartsWith("DH"))
-                .Select(x => x.MaDonHang)
-                .ToList();
-
-            var maxNumber = 0;
-            foreach (var id in existingIds)
-            {
-                int parsed;
-                if (id.Length > 2 && int.TryParse(id.Substring(2), out parsed) && parsed > maxNumber)
-                {
-                    maxNumber = parsed;
-                }
-            }
-
-            return string.Format("DH{0:0000}", maxNumber + 1);
-        }
     }
 }

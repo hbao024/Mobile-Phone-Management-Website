@@ -3,6 +3,41 @@
     ViewBag.Title = "Dashboard";
 }
 
+<style>
+    /* Dashboard analytics fallback: keeps the chart readable while a previously cached CSS bundle expires. */
+    .dashboard-analytics-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 20px; margin-bottom: 20px; }
+    .dashboard-analytics-grid .revenue-panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .dashboard-analytics-grid .dashboard-period-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .dashboard-analytics-grid .dashboard-period-tabs a { padding: 5px 8px; border: 1px solid #e8ddd3; border-radius: 7px; color: #8b7355; background: #fffcf9; font-size: .72rem; font-weight: 700; text-decoration: none; }
+    .dashboard-analytics-grid .dashboard-period-tabs a:hover, .dashboard-analytics-grid .dashboard-period-tabs a.active { color: #fff; border-color: #8b4513; background: #8b4513; }
+    .dashboard-analytics-grid .revenue-summary { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; padding: 17px 22px 0; }
+    .dashboard-analytics-grid .revenue-summary span:first-child { display: block; color: #8b7355; font-size: .78rem; }
+    .dashboard-analytics-grid .revenue-summary strong { display: block; margin-top: 3px; color: #3d2314; font-size: 1.28rem; }
+    .dashboard-analytics-grid .revenue-chart { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); align-items: end; gap: 9px; min-height: 245px; padding: 22px 22px 0; }
+    .dashboard-analytics-grid .revenue-chart-column { display: flex; min-width: 0; height: 215px; flex-direction: column; align-items: center; justify-content: flex-end; gap: 7px; }
+    .dashboard-analytics-grid .revenue-chart-value { overflow: hidden; width: 100%; color: #8b7355; font-size: .62rem; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+    .dashboard-analytics-grid .revenue-chart-track { display: flex; width: 100%; height: 160px; align-items: flex-end; justify-content: center; border-bottom: 1px solid #e8ddd3; background: linear-gradient(to top, rgba(148, 163, 184, .12) 1px, transparent 1px); background-size: 100% 25%; }
+    .dashboard-analytics-grid .revenue-chart-bar { width: min(30px, 70%); min-height: 0; border-radius: 7px 7px 2px 2px; background: linear-gradient(180deg, #d97706, #9a4312); }
+    .dashboard-analytics-grid .revenue-chart-label { color: #8b7355; font-size: .68rem; font-weight: 700; }
+    .dashboard-analytics-grid .revenue-chart-note { padding: 8px 22px 18px; color: #8b7355; font-size: .72rem; }
+    .dashboard-analytics-grid .top-products-list { padding: 8px 20px 12px; }
+    .dashboard-analytics-grid .top-product-item { display: flex; align-items: center; gap: 10px; padding: 13px 0; border-bottom: 1px solid #e8ddd3; }
+    .dashboard-analytics-grid .top-product-item:last-child { border-bottom: 0; }
+    .dashboard-analytics-grid .top-product-rank { display: inline-flex; width: 25px; height: 25px; flex: 0 0 25px; align-items: center; justify-content: center; border-radius: 50%; color: #9a4312; background: #fff1e6; font-size: .75rem; font-weight: 800; }
+    .dashboard-analytics-grid .top-product-info { display: grid; min-width: 0; flex: 1; }
+    .dashboard-analytics-grid .top-product-info strong, .dashboard-analytics-grid .top-product-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dashboard-analytics-grid .top-product-info strong { font-size: .83rem; }
+    .dashboard-analytics-grid .top-product-info small { color: #8b7355; font-size: .71rem; }
+    .dashboard-analytics-grid .top-product-revenue { color: #3d2314; font-size: .76rem; font-weight: 800; text-align: right; white-space: nowrap; }
+    @@media (max-width: 992px) {
+        .dashboard-analytics-grid { grid-template-columns: 1fr; }
+    }
+    @@media (max-width: 700px) {
+        .dashboard-analytics-grid .revenue-panel-heading { display: block; }
+        .dashboard-analytics-grid .dashboard-period-tabs { margin-top: 12px; }
+    }
+</style>
+
 <div class="dashboard-heading">
     <div>
         <h1>Xin chào, @User.Identity.Name</h1>
@@ -28,6 +63,79 @@
         <div class="stat-icon">+</div>
         <div><span>Sản phẩm đang bán</span><strong>@Model.TotalProducts</strong></div>
     </div>
+</div>
+
+<div class="dashboard-grid dashboard-analytics-grid">
+    <section class="dashboard-panel revenue-panel">
+        <div class="panel-heading revenue-panel-heading">
+            <div>
+                <h2>Doanh thu theo thời gian</h2>
+                <p>Chỉ tính các đơn hàng chưa bị hủy</p>
+            </div>
+            <div class="dashboard-period-tabs" aria-label="Khoảng thời gian doanh thu">
+                @foreach (var option in new[] { 7, 30, 90 })
+                {
+                    <a class="@(Model.RevenueDays == option ? "active" : "")"
+                       href="@Url.Action("Index", new { days = option })">@option ngày</a>
+                }
+            </div>
+        </div>
+        <div class="revenue-summary">
+            <div>
+                <span>Tổng doanh thu</span>
+                <strong>@Model.ChartTotalRevenue.ToString("N0") đ</strong>
+            </div>
+            <span class="panel-badge">@Model.RevenueDays ngày gần nhất</span>
+        </div>
+        @if (Model.RevenueChart == null || Model.RevenueChart.Count == 0)
+        {
+            <div class="empty-panel">Chưa có dữ liệu doanh thu.</div>
+        }
+        else
+        {
+            <div class="revenue-chart" role="img" aria-label="Biểu đồ doanh thu theo ngày">
+                @foreach (var point in Model.RevenueChart)
+                {
+                    <div class="revenue-chart-column" title="@point.Label: @point.Revenue.ToString("N0") đ, @point.Orders đơn">
+                        <span class="revenue-chart-value">@(point.Revenue > 0 ? point.Revenue.ToString("N0") : "—")</span>
+                        <div class="revenue-chart-track">
+                            <div class="revenue-chart-bar" style="height:@point.BarHeightPercent%;"></div>
+                        </div>
+                        <span class="revenue-chart-label">@point.Label</span>
+                    </div>
+                }
+            </div>
+            <div class="revenue-chart-note">Đơn vị: đồng. Di chuột vào từng cột để xem số đơn và doanh thu.</div>
+        }
+    </section>
+
+    <section class="dashboard-panel top-products-panel">
+        <div class="panel-heading">
+            <div><h2>Sản phẩm bán chạy</h2><p>Trong @Model.RevenueDays ngày gần nhất</p></div>
+            <span class="panel-badge">Top 5</span>
+        </div>
+        @if (Model.TopSellingProducts == null || Model.TopSellingProducts.Count == 0)
+        {
+            <div class="empty-panel">Chưa có dữ liệu sản phẩm bán ra.</div>
+        }
+        else
+        {
+            <div class="top-products-list">
+                @for (var index = 0; index < Model.TopSellingProducts.Count; index++)
+                {
+                    var product = Model.TopSellingProducts[index];
+                    <div class="top-product-item">
+                        <span class="top-product-rank">@(index + 1)</span>
+                        <div class="top-product-info">
+                            <strong>@product.ProductName</strong>
+                            <small>@product.VariantCode · @product.QuantitySold sản phẩm</small>
+                        </div>
+                        <span class="top-product-revenue">@product.Revenue.ToString("N0") đ</span>
+                    </div>
+                }
+            </div>
+        }
+    </section>
 </div>
 
 <div class="dashboard-grid">
@@ -78,7 +186,7 @@
                     <div class="low-stock-item">
                         <div class="product-thumb">
                             @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
-                            { <img src="@Url.Content(item.ImageUrl)" alt="@item.ProductName" onerror="this.style.display='none'; this.parentElement.innerText='SP';" /> }
+                            { <img src="@Url.Content(QuanLiDienThoaiDD.Helpers.ImagePathHelper.ToPublicUrl(item.ImageUrl))" alt="@item.ProductName" onerror="this.style.display='none'; this.parentElement.innerText='SP';" /> }
                             else
                             { <span>SP</span> }
                         </div>
